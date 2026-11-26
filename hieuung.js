@@ -10036,15 +10036,17 @@
       {"name": "Nốt Mi cao (Mi 5)", "freq": 659.25, "key": "7"},
       {"name": "Nốt Sol cao (Sol 5)", "freq": 783.99, "key": "8"}
     ]},
-    {"id": "dantinh", "name": "Đàn tính", "alias": "Tính tẩu", "cat": "day", "catName": "Nhóm đàn dây", "icon": "🪕", "origin": "Dân tộc Tày, Nùng, Thái", "desc": "Tên khác: Tính tẩu. Dân tộc: Tày, Nùng, Thái. Họ: Dây, gảy. Cấu tạo: Bầu đàn làm từ nửa quả bầu khô già, cần dài bằng gỗ nhẹ không gắn phím, 2–3 dây tơ. Âm thanh: Ấm áp, vang nhẹ, gắn liền với hát Then.", "soundType": "plucked", "demoSong": {"title": "Hát Then Đường Về Bản", "tempo": 240, "notes": [0, 2, 3, 4, 5, 4, 3, 2, 0, 2, 3, 2, 0]}, "notes": [
-      {"name": "Dây buông trầm (Sol 3)", "freq": 196.00, "key": "1"},
-      {"name": "Ngón 1 (La 3)", "freq": 220.00, "key": "2"},
-      {"name": "Dây buông giữa (Đô 4)", "freq": 261.63, "key": "3"},
-      {"name": "Ngón 2 (Rê 4)", "freq": 293.66, "key": "4"},
-      {"name": "Ngón 3 (Mi 4)", "freq": 329.63, "key": "5"},
-      {"name": "Dây buông cao (Sol 4)", "freq": 392.00, "key": "6"},
-      {"name": "Điệu Then 1 (La 4)", "freq": 440.00, "key": "7"},
-      {"name": "Điệu Then 2 (Đô 5)", "freq": 523.25, "key": "8"}
+    {"id": "dantinh", "name": "Đàn tính", "alias": "Tính tẩu", "cat": "day", "catName": "Nhóm đàn dây", "icon": "🪕", "origin": "Dân tộc Tày, Nùng, Thái", "desc": "Tên khác: Tính tẩu. Dân tộc: Tày, Nùng, Thái. Họ: Dây, gảy. Cấu tạo: Bầu đàn làm từ nửa quả bầu khô già, cần dài bằng gỗ nhẹ không gắn phím, 2–3 dây tơ. Âm thanh: Ấm áp, vang nhẹ, gắn liền với hát Then.", "soundType": "plucked", "demoSong": {"title": "Hát Then Đường Về Bản", "tempo": 240, "notes": [0, 1, 2, 4, 5, 7, 5, 4, 2, 1, 0, 2, 4, 2, 0]}, "notes": [
+      {"name": "Đồ (Đô 4)", "freq": 261.63, "key": "1"},
+      {"name": "Rê (Rê 4)", "freq": 293.66, "key": "2"},
+      {"name": "Mi (Mi 4)", "freq": 329.63, "key": "3"},
+      {"name": "Fa (Fa 4)", "freq": 349.23, "key": "4"},
+      {"name": "Sol (Sol 4)", "freq": 392.00, "key": "5"},
+      {"name": "La (La 4)", "freq": 440.00, "key": "6"},
+      {"name": "Si (Si 4)", "freq": 493.88, "key": "7"},
+      {"name": "Đố (Đô 5)", "freq": 523.25, "key": "8"},
+      {"name": "Rế (Rê 5)", "freq": 587.33, "key": "9"},
+      {"name": "Mí (Mi 5)", "freq": 659.25, "key": "0"}
     ]},
     {"id": "danmoi", "name": "Đàn môi", "alias": "Thanh lưỡi rung khoang miệng", "cat": "day", "catName": "Nhóm đàn dây", "icon": "👄", "origin": "Giao duyên nhiều dân tộc", "desc": "Họ: Tự thân vang / Khí âm. Cấu tạo: Thanh kim loại hoặc lá đồng mỏng có lưỡi gà. Cách chơi: Đặt sát môi, bật lưỡi đàn bằng ngón tay và dùng khoang miệng điều chỉnh bồi âm. Âm thanh: Huyễn hoặc, dập dờn bí ẩn.", "soundType": "jaw_harp", "demoSong": {"title": "Khúc Tình Ca Gọi Bạn", "tempo": 220, "notes": [0, 1, 2, 3, 2, 3, 4, 3, 2, 1, 0, 1, 0]}, "notes": [
       {"name": "Âm đáy (Đô 4)", "freq": 261.63, "key": "1"},
@@ -11145,6 +11147,8 @@
     // Tự động phân chia cột phím phù hợp cho cột thông tin 50%
     if (inst.notes.length === 16) {
       surface.style.gridTemplateColumns = "repeat(8, 1fr)";
+    } else if (inst.notes.length === 10) {
+      surface.style.gridTemplateColumns = "repeat(5, 1fr)";
     } else if (inst.notes.length <= 8) {
       surface.style.gridTemplateColumns = "repeat(" + inst.notes.length + ", 1fr)";
     } else {

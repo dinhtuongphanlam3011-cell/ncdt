@@ -31,5 +31,6 @@ Thumbs.db
 .idea/
 oracleJdk-27/
 
-# Ngoại lệ: âm thanh đàn tranh (file nhỏ, cần có trên server)
+# Ngoại lệ: âm thanh mặc định trên server cho Đàn Tranh & Đàn Tính (file nhỏ)
 !audio/dantranh/*.mp3
+!audio/dantinh/*.m4a

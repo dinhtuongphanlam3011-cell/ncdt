@@ -489,53 +489,95 @@
   }
 
   // ============================================================================
-  // ÂM THANH MẶC ĐỊNH TRÊN SERVER CHO ĐÀN TRANH (thư mục audio/dantranh/)
-  // Tệp string_{i}.mp3 ứng với dây số i+1 (string_0 = dây 1 ... string_15 = dây 16).
-  // Chỉ dùng khi Admin CHƯA gán file riêng cho dây đó. Dây nào chưa có file
-  // (tải lỗi / 404) sẽ tự động quay về âm tổng hợp như cũ.
+  // ÂM THANH MẶC ĐỊNH TRÊN SERVER (thư mục audio/dantranh/ và audio/dantinh/)
+  // - Đàn Tranh: audio/dantranh/string_{i}.mp3 (dây 2..16 -> string_1..string_15)
+  // - Đàn Tính : audio/dantinh/note_{i}.m4a    (10 nốt Đồ..Mí -> note_0..note_9)
+  // Chỉ dùng khi Admin CHƯA gán file riêng cho nốt đó. Nốt nào chưa có file
+  // (hoặc tải lỗi) sẽ tự động quay về âm tổng hợp Web Audio Synth như cũ.
   // ============================================================================
-  var BUILTIN_AUDIO_DIR = { dantranh: 'audio/dantranh/' };
-  var BUILTIN_AUDIO_COUNT = { dantranh: 16 };
-  var _builtinAudio = {}; // key -> { audio, ok: true|false|null }
-
-  function preloadBuiltinAudio(instId) {
-    var dir = BUILTIN_AUDIO_DIR[instId];
-    var count = BUILTIN_AUDIO_COUNT[instId] || 0;
-    if (!dir || typeof Audio === 'undefined') return;
-    for (var i = 0; i < count; i++) {
-      (function (idx) {
-        var key = instId + '_' + idx;
-        if (_builtinAudio[key]) return;
-        var entry = { audio: null, ok: null };
-        _builtinAudio[key] = entry;
-        try {
-          var a = new Audio();
-          a.preload = 'auto';
-          a.addEventListener('canplaythrough', function () { entry.ok = true; }, { once: true });
-          a.addEventListener('loadeddata', function () { entry.ok = true; }, { once: true });
-          a.addEventListener('error', function () { entry.ok = false; }, { once: true });
-          a.src = dir + 'string_' + idx + '.mp3';
-          a.load();
-          entry.audio = a;
-        } catch (e) {
-          entry.ok = false;
-        }
-      })(i);
+  var BUILTIN_AUDIO_FILES = {
+    dantranh: {
+      1: 'audio/dantranh/string_1.mp3',
+      2: 'audio/dantranh/string_2.mp3',
+      3: 'audio/dantranh/string_3.mp3',
+      4: 'audio/dantranh/string_4.mp3',
+      5: 'audio/dantranh/string_5.mp3',
+      6: 'audio/dantranh/string_6.mp3',
+      7: 'audio/dantranh/string_7.mp3',
+      8: 'audio/dantranh/string_8.mp3',
+      9: 'audio/dantranh/string_9.mp3',
+      10: 'audio/dantranh/string_10.mp3',
+      11: 'audio/dantranh/string_11.mp3',
+      12: 'audio/dantranh/string_12.mp3',
+      13: 'audio/dantranh/string_13.mp3',
+      14: 'audio/dantranh/string_14.mp3',
+      15: 'audio/dantranh/string_15.mp3'
+    },
+    dantinh: {
+      0: 'audio/dantinh/note_0.m4a',
+      1: 'audio/dantinh/note_1.m4a',
+      2: 'audio/dantinh/note_2.m4a',
+      3: 'audio/dantinh/note_3.m4a',
+      4: 'audio/dantinh/note_4.m4a',
+      5: 'audio/dantinh/note_5.m4a',
+      6: 'audio/dantinh/note_6.m4a',
+      7: 'audio/dantinh/note_7.m4a',
+      8: 'audio/dantinh/note_8.m4a',
+      9: 'audio/dantinh/note_9.m4a'
     }
+  };
+  var _builtinAudio = {}; // key -> { audio, src, ok: true|false|null }
+
+  function getBuiltinAudioFile(instId, noteIdx) {
+    var map = BUILTIN_AUDIO_FILES[instId];
+    if (!map) return null;
+    return map[noteIdx] || null;
   }
 
-  function playBuiltinAudioForNote(instId, noteIdx) {
-    if (!BUILTIN_AUDIO_DIR[instId]) return false;
+  function preloadBuiltinAudio(instId) {
+    var map = BUILTIN_AUDIO_FILES[instId];
+    if (!map || typeof Audio === 'undefined') return;
+    Object.keys(map).forEach(function (idx) {
+      var src = map[idx];
+      var key = instId + '_' + idx;
+      if (_builtinAudio[key]) return;
+      var entry = { audio: null, src: src, ok: null };
+      _builtinAudio[key] = entry;
+      try {
+        var a = new Audio();
+        a.preload = 'auto';
+        a.addEventListener('canplaythrough', function () { entry.ok = true; }, { once: true });
+        a.addEventListener('loadeddata', function () { entry.ok = true; }, { once: true });
+        a.addEventListener('error', function () { entry.ok = false; }, { once: true });
+        a.src = src;
+        a.load();
+        entry.audio = a;
+      } catch (e) {
+        entry.ok = false;
+      }
+    });
+  }
+
+  function playBuiltinAudioForNote(instId, noteIdx, noteCustom) {
+    var src = getBuiltinAudioFile(instId, noteIdx);
+    if (!src) return false;
     preloadBuiltinAudio(instId);
     var entry = _builtinAudio[instId + '_' + noteIdx];
-    if (!entry || entry.ok !== true || !entry.audio) return false;
+    if (!entry || entry.ok === false || !entry.audio) return false;
     try {
+      var noteVol = (noteCustom && typeof noteCustom.volume === 'number') ? noteCustom.volume / 100 : 1.0;
       var masterVol = typeof window.currentMasterVol === 'number' ? window.currentMasterVol : 0.85;
       var instVol = typeof window._activeOwnerInstVolFactor === 'number' ? window._activeOwnerInstVolFactor : 1.0;
-      // Dây đang ngân thì dùng bản sao để các lần gảy liên tiếp không cắt ngang nhau
+      // Nốt đang ngân thì dùng bản sao để các lần gảy liên tiếp không cắt ngang nhau
       var a = (entry.audio.paused || entry.audio.ended) ? entry.audio : entry.audio.cloneNode(true);
-      a.volume = Math.max(0, Math.min(1.0, masterVol * instVol));
-      a.currentTime = 0;
+      a.volume = Math.max(0, Math.min(1.0, noteVol * masterVol * instVol));
+      var pitchOffset = (noteCustom && typeof noteCustom.pitch === 'number') ? noteCustom.pitch : 0;
+      a.playbackRate = pitchOffset !== 0
+        ? Math.max(0.25, Math.min(4.0, Math.pow(2, pitchOffset / 12)))
+        : 1.0;
+      if (a.readyState > 0) {
+        try { a.currentTime = 0; } catch (eTime) {}
+      }
       var p = a.play();
       if (p && p.catch) p.catch(function () {});
       return true;
@@ -544,13 +586,16 @@
     }
   }
 
-  // Nạp sẵn âm thanh đàn tranh ngay khi trang tải
-  try { preloadBuiltinAudio('dantranh'); } catch (e) {}
+  // Nạp sẵn âm thanh đàn tranh & đàn tính ngay khi trang tải
+  try {
+    preloadBuiltinAudio('dantranh');
+    preloadBuiltinAudio('dantinh');
+  } catch (e) {}
 
   // Phát file âm thanh tùy chỉnh server cho nốt
   function playServerCustomAudioForNote(instId, noteIdx) {
     var noteCustom = getServerAudioForNote(instId, noteIdx);
-    if (!noteCustom || !noteCustom.fileUrl) return playBuiltinAudioForNote(instId, noteIdx);
+    if (!noteCustom || !noteCustom.fileUrl) return playBuiltinAudioForNote(instId, noteIdx, noteCustom);
 
     try {
       var poolKey = instId + '_' + noteIdx;
@@ -1952,6 +1997,7 @@
     removeAudioForNote: removeServerAudioForNote,
     clearAudioForInstrument: clearServerAudioForInstrument,
     playCustomAudioForNote: playServerCustomAudioForNote,
+    getBuiltinAudioFile: getBuiltinAudioFile,
     uploadAudioFile: uploadAudioFileForNote,
 
     // Cấu hình Cloud & Ticker
