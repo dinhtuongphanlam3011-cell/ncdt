@@ -210,6 +210,228 @@
       background: rgba(239, 196, 123, 0.18);
       color: #ffffff;
     }
+    /* ===== Cửa sổ nổi "Lịch sử đăng bài": kéo thả, thu gọn, phóng to, đổi cỡ ===== */
+    .forum-history-window {
+      position: fixed;
+      top: 92px;
+      left: calc(50% - 340px);
+      width: 680px;
+      min-width: 340px;
+      max-width: calc(100vw - 16px);
+      height: min(620px, calc(100vh - 110px));
+      min-height: 150px;
+      display: none;
+      flex-direction: column;
+      background: linear-gradient(160deg, rgba(30, 20, 15, 0.98) 0%, rgba(18, 12, 9, 0.99) 100%);
+      color: #f5eedc;
+      border: 1.5px solid rgba(239, 196, 123, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(239, 196, 123, 0.18);
+      box-sizing: border-box;
+      overflow: hidden;
+      resize: both;
+      z-index: 99990;
+      font-family: 'Be Vietnam Pro', 'Manrope', system-ui, -apple-system, sans-serif;
+    }
+    .forum-history-window.fhw-max {
+      width: min(1000px, calc(100vw - 32px)) !important;
+      height: calc(100vh - 80px) !important;
+      top: 64px !important;
+      left: calc(50% - min(500px, 50vw - 16px)) !important;
+    }
+    .forum-history-window.fhw-min {
+      height: auto !important;
+      min-height: 0;
+      resize: none;
+    }
+    .forum-history-window.fhw-min .forum-history-window-body {
+      display: none;
+    }
+    .forum-history-window-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(52, 24, 18, 0.98) 0%, rgba(30, 14, 10, 0.98) 100%);
+      color: #ffea9f;
+      padding: 9px 12px 9px 16px;
+      border-bottom: 1px solid rgba(239, 196, 123, 0.28);
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .forum-history-window-header:active {
+      cursor: grabbing;
+    }
+    .fhw-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .fhw-title-icon {
+      font-size: 20px;
+    }
+    .fhw-title-text {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffea9f;
+      letter-spacing: 0.01em;
+    }
+    .fhw-title-sub {
+      font-size: 10.5px;
+      color: #b9a98f;
+      margin-top: 1px;
+    }
+    .forum-history-window-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+    }
+    .fhw-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fhw-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: #d1c7b7;
+    }
+    .fhw-new-btn {
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      border: none;
+      box-shadow: 0 3px 10px rgba(239, 68, 68, 0.35);
+      cursor: pointer;
+    }
+    .fhw-filters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 0 10px;
+      border-top: 1px solid rgba(239, 196, 123, 0.2);
+      border-bottom: 1px solid rgba(239, 196, 123, 0.12);
+    }
+    .forum-history-window .forum-history-post-card {
+      padding: 12px 16px !important;
+    }
+    @media (max-width: 720px) {
+      .forum-history-window {
+        left: 8px;
+        width: calc(100vw - 16px);
+        top: 70px;
+      }
+    }
+    /* ===== Widget góc màn hình: số lượng người đang dùng diễn đàn ===== */
+    .forum-online-widget {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: linear-gradient(135deg, rgba(44, 21, 16, 0.96) 0%, rgba(20, 12, 9, 0.98) 100%);
+      border: 1.5px solid rgba(239, 196, 123, 0.42);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(239, 196, 123, 0.14);
+      color: #ffea9f;
+      font-family: 'Be Vietnam Pro', 'Manrope', system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .fow-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #46d160;
+      box-shadow: 0 0 0 3px rgba(70, 209, 96, 0.25);
+      animation: fowPulse 1.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes fowPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(70, 209, 96, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(70, 209, 96, 0.08); }
+    }
+    .fow-count {
+      background: rgba(70, 209, 96, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(70, 209, 96, 0.42);
+      border-radius: 999px;
+      padding: 0 9px;
+      font-size: 12px;
+      line-height: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 720px) {
+      .forum-online-widget {
+        bottom: 78px;
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+    }
+    /* ===== Admin: Thông tin website ===== */
+    .wp-si-card {
+      background: rgba(30, 3, 14, 0.95);
+      border: 1px solid rgba(239, 196, 123, 0.3);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .wp-si-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #d8cbb8;
+    }
+    .wp-si-num {
+      font-size: 30px;
+      font-weight: 800;
+      color: #ffea9f;
+      line-height: 1.25;
+      margin: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .wp-si-sub {
+      font-size: 11px;
+      color: #a39683;
+    }
+    .wp-si-panel {
+      background: rgba(30, 3, 14, 0.95);
+      border: 1px solid rgba(239, 196, 123, 0.3);
+      border-radius: 10px;
+      padding: 14px 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .wp-si-panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffea9f;
+      margin: 0 0 10px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(239, 196, 123, 0.2);
+    }
     #formRedditCreatePost {
       display: flex;
       flex-direction: column;
@@ -540,7 +762,7 @@
         <button type="button" class="nav-link tttt-plain-tab active" id="navTabEncyclopedia" onclick="switchNavTab('encyclopedia')">
           Trang chủ
         </button>
-        <button type="button" class="nav-link tttt-plain-tab" id="navTabDanTranh" onclick="handleHomeInstrumentNavClick(event)" title="Nhấn để mở khu vực Chơi nhạc cụ (Tiếp tục chơi hoặc Đổi nhạc cụ)">
+        <button type="button" class="nav-link tttt-plain-tab" id="navTabDanTranh" onclick="handleHomeInstrumentNavClick(event)" title="Nhấn để chọn nhạc cụ muốn chơi">
           <span id="navTabInstIcon">🪕</span>
           <span id="navTabInstText">Chơi nhạc cụ</span>
         </button>
@@ -643,7 +865,7 @@
           </div>
         </div>
 
-        <button type="button" class="nav-link tttt-plain-tab" id="forumNavBtnInstrument" onclick="handleHomeInstrumentNavClick(event)" title="Khu vực Chơi nhạc cụ: Tiếp tục chơi hoặc Đổi nhạc cụ" style="margin-left: 8px; border-radius: 999px; height: 36px; padding: 0 14px; font-weight: 700; color: #ffea9f; border: 1px solid rgba(239, 196, 123, 0.4); background: rgba(239, 196, 123, 0.1); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+        <button type="button" class="nav-link tttt-plain-tab" id="forumNavBtnInstrument" onclick="handleHomeInstrumentNavClick(event)" title="Nhấn để chọn nhạc cụ muốn chơi" style="margin-left: 8px; border-radius: 999px; height: 36px; padding: 0 14px; font-weight: 700; color: #ffea9f; border: 1px solid rgba(239, 196, 123, 0.4); background: rgba(239, 196, 123, 0.1); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
           <span>🪕</span> <span>Chơi nhạc cụ</span>
         </button>
       </div>
@@ -790,7 +1012,7 @@
         </div>
 
         <!-- Cột Phải: Key Visual 3D Tự Động Xoay 360° (Three.js WebGL) -->
-        <div class="tttt-hero-right" id="hero3DStageContainer" onclick="handleHomeInstrumentNavClick(event)" title="Nhấn vào mô hình 3D để vào khu vực Nhạc cụ (Tiếp tục chơi hoặc Đổi nhạc cụ)" style="cursor: pointer;">
+        <div class="tttt-hero-right" id="hero3DStageContainer" onclick="handleHomeInstrumentNavClick(event)" title="Nhấn vào mô hình 3D để chọn nhạc cụ" style="cursor: pointer;">
           <div class="tttt-hero-aura-circle"></div>
           <div class="hero-3d-model-stage" id="hero3DModelStage">
             <canvas id="hero3DModelCanvas"></canvas>
@@ -1232,7 +1454,7 @@
           <div class="reddit-divider"></div>
 
           <div class="reddit-sidebar-section-title">TRẢI NGHIỆM TƯƠNG TÁC</div>
-          <div class="reddit-game-card" onclick="handleHomeInstrumentNavClick(event)" title="Nhấn để mở khu vực Nhạc cụ (Tiếp tục chơi hoặc Đổi nhạc cụ)" style="cursor: pointer;">
+          <div class="reddit-game-card" onclick="handleHomeInstrumentNavClick(event)" title="Nhấn để chọn nhạc cụ và hòa tấu 3D" style="cursor: pointer;">
             <div class="reddit-game-thumb">🪕</div>
             <div class="reddit-game-info">
               <h4>Hòa Tấu Đàn Tranh 3D</h4>
@@ -1495,34 +1717,42 @@
           </div>
 
           <!-- FEED CONTAINER (RENDER BỞI JAVASCRIPT) -->
-          <div id="redditFeedContainer" style="display: flex; flex-direction: column; gap: 14px;">
+          <div id="redditFeedContainer" style="display: flex; flex-direction: column; gap: 10px;">
             <!-- Dynamic MIT Post Cards -->
           </div>
 
-          <!-- GIAO DIỆN TAB ĐỘC LẬP: LỊCH SỬ ĐĂNG BÀI (YÊU CẦU 3) -->
-          <div id="redditHistoryContainer" style="display: none; flex-direction: column; gap: 16px;">
-            <!-- Header của Tab Lịch sử -->
-            <div class="forum-history-header-card" style="background: linear-gradient(135deg, rgba(38, 12, 18, 0.96) 0%, rgba(20, 6, 10, 0.98) 100%); border: 1.5px solid rgba(239, 196, 123, 0.45); border-radius: 16px; padding: 20px 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
-              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                  <div style="width: 44px; height: 44px; border-radius: 50% !important; background: linear-gradient(135deg, #f59e0b, #b45309); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4); flex-shrink: 0;">📜</div>
-                  <div>
-                    <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: #fff8eb;">Lịch Sử Đăng Bài Diễn Đàn</h2>
-                    <p style="margin: 3px 0 0 0; font-size: 12.5px; color: #d1c7b7;">Theo dõi và quản lý toàn bộ bài viết đã xuất bản theo trình tự thời gian mới nhất</p>
-                  </div>
+          <!-- CỬA SỔ NỔI: LỊCH SỬ ĐĂNG BÀI (kéo thả di chuyển tự do như khung tạo bài viết) -->
+          <div id="redditHistoryContainer" class="forum-history-window" style="display: none;" role="dialog" aria-label="Lịch sử đăng bài diễn đàn" onmousedown="bringForumHistoryToFront()">
+            <div class="forum-history-window-header" id="forumHistoryDragHeader" title="Giữ chuột tại thanh này và kéo để di chuyển">
+              <div class="fhw-title">
+                <span class="fhw-title-icon">📜</span>
+                <div>
+                  <div class="fhw-title-text">Lịch Sử Đăng Bài Diễn Đàn</div>
+                  <div class="fhw-title-sub">✥ Giữ & kéo thanh này để di chuyển</div>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="openRedditComposer()" style="border-radius: 999px; font-weight: 700; padding: 8px 20px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #ef4444, #f97316); border: none; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4); cursor: pointer;">
+              </div>
+              <div class="padlet-header-window-btns">
+                <button type="button" class="padlet-win-btn minimize" onclick="toggleForumHistoryMinimize()" title="Thu gọn / Mở rộng">—</button>
+                <button type="button" class="padlet-win-btn expand" onclick="toggleForumHistoryFullscreen()" title="Phóng to / Thu nhỏ">⤢</button>
+                <button type="button" class="padlet-win-btn close" onclick="closeForumHistoryWindow()" title="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="forum-history-window-body">
+              <div class="fhw-toolbar">
+                <p class="fhw-desc">Theo dõi và quản lý bài viết đã xuất bản theo thứ tự mới nhất.</p>
+                <button type="button" class="fhw-new-btn" onclick="openRedditComposer()">
                   <span>✍️</span> <span>Đăng bài viết mới</span>
                 </button>
               </div>
 
               <!-- Bộ lọc chuyển đổi: Bài viết của tôi / Tất cả bài viết / Lọc theo thành viên -->
-              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(239, 196, 123, 0.2);">
+              <div class="fhw-filters">
                 <div style="display: inline-flex; background: rgba(0,0,0,0.4); padding: 3px; border-radius: 999px; border: 1px solid rgba(239, 196, 123, 0.25);">
-                  <button type="button" id="btnHistoryFilterMy" onclick="setHistoryFilterScope('my')" style="border-radius: 999px; padding: 6px 18px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; background: linear-gradient(135deg, #f59e0b, #d97706); color: #111;">
+                  <button type="button" id="btnHistoryFilterMy" onclick="setHistoryFilterScope('my')" style="border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; background: linear-gradient(135deg, #f59e0b, #d97706); color: #111;">
                     👤 Bài viết của tôi (<span id="lblHistoryCountMy">0</span>)
                   </button>
-                  <button type="button" id="btnHistoryFilterAll" onclick="setHistoryFilterScope('all')" style="border-radius: 999px; padding: 6px 18px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; background: transparent; color: #c8baa6;">
+                  <button type="button" id="btnHistoryFilterAll" onclick="setHistoryFilterScope('all')" style="border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; background: transparent; color: #c8baa6;">
                     🌐 Tất cả thành viên (<span id="lblHistoryCountAll">0</span>)
                   </button>
                 </div>
@@ -1534,11 +1764,11 @@
                   </select>
                 </div>
               </div>
-            </div>
 
-            <!-- Danh sách các bài viết trong Lịch sử -->
-            <div id="forumHistoryListContainer" style="display: flex; flex-direction: column; gap: 12px;">
-              <!-- Rendered dynamically by renderRedditHistoryTab() -->
+              <!-- Danh sách các bài viết trong Lịch sử -->
+              <div id="forumHistoryListContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Rendered dynamically by renderRedditHistoryTab() -->
+              </div>
             </div>
           </div>
 
@@ -1547,11 +1777,11 @@
         <!-- CỘT PHẢI: MIT RIGHT SIDEBAR -->
         <aside class="reddit-right-sidebar">
 
-          <!-- CARD 1: BÀI VIẾT VỪA XEM -->
+          <!-- CARD 1: BÀI VIẾT ĐANG NỔI GẦN ĐÂY (xếp theo mức độ tương tác & độ mới) -->
           <div class="reddit-side-card" id="redditRecentPostsCard">
             <div class="reddit-side-card-header">
-              <h3 class="reddit-side-card-title">BÀI VIẾT GẦN ĐÂY</h3>
-              <button type="button" class="reddit-side-clear-btn" onclick="clearRedditRecentPosts()">Xóa</button>
+              <h3 class="reddit-side-card-title">🔥 BÀI VIẾT ĐANG NỔI GẦN ĐÂY</h3>
+              <button type="button" class="reddit-side-clear-btn" onclick="clearRedditRecentPosts()" title="Làm mới danh sách bài viết đang nổi">Làm mới</button>
             </div>
             <div class="reddit-recent-posts-list" id="redditRecentPostsList">
               <!-- Render by JS -->
@@ -1620,6 +1850,13 @@
 
     </main>
   </div> <!-- /tabContentForum -->
+
+  <!-- WIDGET GÓC MÀN HÌNH: SỐ LƯỢNG NGƯỜI ĐANG DÙNG DIỄN ĐÀN (chỉ hiện số lượng, chỉ hiện ở tab Diễn đàn) -->
+  <div id="forumOnlineWidget" class="forum-online-widget" style="display: none;" aria-live="polite" title="Số lượng người đang dùng diễn đàn">
+    <span class="fow-dot"></span>
+    <span class="fow-head-text">Đang dùng diễn đàn</span>
+    <strong class="fow-count" id="fowCount">1</strong>
+  </div>
 
 
 
@@ -3472,6 +3709,16 @@
             </a>
           </li>
 
+          <!-- Thông tin website (lượt truy cập, người đang online) -->
+          <li class="wp-menu-item-wrap" id="wpMenuItemSiteInfo">
+            <a class="wp-menu-item-link" onclick="switchWpAdminView('siteinfo')" title="Thông tin website: lượt truy cập, người đang online">
+              <div class="wp-menu-item-inner">
+                <span class="wp-menu-icon">🌐</span>
+                <span class="wp-menu-text">Thông tin website</span>
+              </div>
+            </a>
+          </li>
+
           <!-- Cài đặt hệ thống (Settings) -->
           <li class="wp-menu-item-wrap" id="wpMenuItemSettings">
             <a class="wp-menu-item-link" onclick="switchWpAdminView('settings')" title="Cài đặt hệ thống">
@@ -3724,6 +3971,8 @@
                 <li>🏛️ <strong style="color: #ffea9f;">4</strong> Bộ truyền thống (Dây, Hơi, Gõ, Trống)</li>
                 <li>💬 <strong id="statDashboardFeedbackCount" style="color: #efc47b;">0</strong> Phản hồi từ người dùng</li>
                 <li>📢 <strong id="statDashboardAnnounceCount" style="color: #efc47b;">0</strong> Thông báo đã đăng</li>
+                <li>👁️ <strong id="statDashboardVisits" style="color: #efc47b;">0</strong> Lượt truy cập</li>
+                <li>🟢 <strong id="statDashboardOnline" style="color: #86efac;">0</strong> Đang trực tuyến</li>
               </ul>
             </div>
 
@@ -4062,6 +4311,74 @@
             </table>
             <div style="margin-top: 16px;">
               <button type="button" class="wp-btn-primary" onclick="alert('✅ Đã lưu cài đặt hệ thống!')">Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =========================================================
+             VIEW 8: THÔNG TIN WEBSITE (LƯỢT TRUY CẬP, NGƯỜI ĐANG ONLINE, SỐ LIỆU HỆ THỐNG)
+             ========================================================= -->
+        <div id="wpViewSiteInfo" class="wp-view-section" style="display: none;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+            <h1 class="wp-posts-title" style="margin: 0;">🌐 Thông tin website</h1>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span id="wpSiCloudBadge" style="font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #cbd5e1;">Đang kết nối...</span>
+              <button type="button" class="wp-btn-secondary" onclick="refreshWpSiteInfo()" title="Cập nhật số liệu ngay">🔄 Làm mới</button>
+            </div>
+          </div>
+
+          <!-- Thống kê truy cập & trực tuyến -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 16px;">
+            <div class="wp-si-card">
+              <div class="wp-si-label">👁️ Tổng lượt truy cập</div>
+              <div class="wp-si-num" id="wpSiVisits">0</div>
+              <div class="wp-si-sub">Mỗi phiên truy cập tính 1 lượt</div>
+            </div>
+            <div class="wp-si-card">
+              <div class="wp-si-label">📅 Lượt truy cập hôm nay</div>
+              <div class="wp-si-num" id="wpSiToday">0</div>
+              <div class="wp-si-sub">Tính theo giờ Việt Nam</div>
+            </div>
+            <div class="wp-si-card" style="border-color: rgba(70, 209, 96, 0.45);">
+              <div class="wp-si-label">🟢 Đang trực tuyến</div>
+              <div class="wp-si-num" id="wpSiOnline" style="color: #86efac;">0</div>
+              <div class="wp-si-sub" id="wpSiOnlineSub">0 thành viên · 0 khách</div>
+            </div>
+            <div class="wp-si-card">
+              <div class="wp-si-label">🏆 Đỉnh online cùng lúc</div>
+              <div class="wp-si-num" id="wpSiPeak">0</div>
+              <div class="wp-si-sub">Kỷ lục từ trước đến nay</div>
+            </div>
+            <div class="wp-si-card">
+              <div class="wp-si-label">💬 Đang ở Diễn đàn</div>
+              <div class="wp-si-num" id="wpSiInForum">0</div>
+              <div class="wp-si-sub">Người đang xem tab Diễn đàn</div>
+            </div>
+          </div>
+
+          <!-- Số liệu hệ thống -->
+          <div class="wp-si-panel" style="margin-bottom: 16px;">
+            <h3 class="wp-si-panel-title">📊 Số liệu hệ thống</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 22px; font-size: 13px; color: #d8cbb8; line-height: 2;">
+              <div>👤 Tài khoản đăng ký: <strong id="wpSiAccounts" style="color: #ffea9f;">0</strong></div>
+              <div>📝 Bài viết diễn đàn: <strong id="wpSiPosts" style="color: #ffea9f;">0</strong></div>
+              <div>💭 Bình luận diễn đàn: <strong id="wpSiComments" style="color: #ffea9f;">0</strong></div>
+              <div>🎬 Video hướng dẫn: <strong id="wpSiVideos" style="color: #ffea9f;">0</strong></div>
+              <div>📢 Thông báo đã đăng: <strong id="wpSiAnnouncements" style="color: #ffea9f;">0</strong></div>
+              <div>📬 Phản hồi từ người dùng: <strong id="wpSiFeedback" style="color: #ffea9f;">0</strong></div>
+            </div>
+          </div>
+
+          <!-- Thông tin kỹ thuật -->
+          <div class="wp-si-panel">
+            <h3 class="wp-si-panel-title">⚙️ Thông tin kỹ thuật</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 22px; font-size: 13px; color: #d8cbb8; line-height: 2;">
+              <div>🌐 Tên website: <strong style="color: #ffea9f;">Đàn Tranh Online &amp; 36 Nhạc Cụ Dân Tộc</strong></div>
+              <div>🔗 Địa chỉ: <strong id="wpSiUrl" style="color: #ffea9f;"></strong></div>
+              <div>🔊 Công nghệ âm thanh: <strong style="color: #ffea9f;">Web Audio API + file thu sẵn</strong></div>
+              <div>🧊 Đồ họa: <strong style="color: #ffea9f;">Three.js WebGL</strong></div>
+              <div>☁️ Máy chủ đồng bộ: <strong id="wpSiSync" style="color: #ffea9f;">--</strong></div>
+              <div>🕒 Cập nhật số liệu lúc: <strong id="wpSiUpdated" style="color: #ffea9f;">--</strong></div>
             </div>
           </div>
         </div>
@@ -5156,7 +5473,24 @@
         if (typeof e.stopPropagation === 'function') e.stopPropagation();
         if (typeof e.preventDefault === 'function') e.preventDefault();
       }
-      openInstrumentChoiceModal();
+      const choiceModal = document.getElementById('modalInstrumentChoiceDialog');
+      if (choiceModal && choiceModal.style.display !== 'none') {
+        if (typeof closeModal === 'function') closeModal('modalInstrumentChoiceDialog');
+        else {
+          choiceModal.style.display = 'none';
+          choiceModal.classList.remove('active');
+        }
+      }
+      const panel = document.getElementById('megaFilterDropdownPanel');
+      const isNavBtn = !!(e && e.currentTarget && (e.currentTarget.id === 'navTabDanTranh' || e.currentTarget.id === 'forumNavBtnInstrument'));
+      const isCurrentlyOpen = !!(panel && panel.style.display !== 'none');
+      const willOpen = isNavBtn ? !isCurrentlyOpen : true;
+      if (typeof toggleMegaFilterPanel === 'function') {
+        toggleMegaFilterPanel(willOpen, e);
+      }
+      if (willOpen) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
     window.handleHomeInstrumentNavClick = handleHomeInstrumentNavClick;
 
@@ -10930,7 +11264,7 @@
       window.currentWpAdminView = viewKey || 'posts';
 
       // 1. Ẩn tất cả các view section
-      const viewIds = ['wpViewPosts', 'wpViewDashboard', 'wpViewSoundMaster', 'wpViewAnnouncements', 'wpViewFeedback', 'wpViewUsers', 'wpViewSettings', 'wpViewCloud', 'wpViewVideos'];
+      const viewIds = ['wpViewPosts', 'wpViewDashboard', 'wpViewSoundMaster', 'wpViewAnnouncements', 'wpViewFeedback', 'wpViewUsers', 'wpViewSettings', 'wpViewCloud', 'wpViewVideos', 'wpViewSiteInfo'];
       viewIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
@@ -10946,13 +11280,14 @@
         users: 'wpViewUsers',
         settings: 'wpViewSettings',
         cloud: 'wpViewCloud',
-        videos: 'wpViewVideos'
+        videos: 'wpViewVideos',
+        siteinfo: 'wpViewSiteInfo'
       };
       const activeEl = document.getElementById(targetViewMap[window.currentWpAdminView] || 'wpViewPosts');
       if (activeEl) activeEl.style.display = 'block';
 
       // 3. Highlight menu item tương ứng
-      const menuIds = ['wpMenuItemDashboard', 'wpMenuItemPosts', 'wpMenuItemAnnouncements', 'wpMenuItemFeedback', 'wpMenuItemUsers', 'wpMenuItemSettings', 'wpMenuItemCloud', 'wpMenuItemVideos'];
+      const menuIds = ['wpMenuItemDashboard', 'wpMenuItemPosts', 'wpMenuItemAnnouncements', 'wpMenuItemFeedback', 'wpMenuItemUsers', 'wpMenuItemSettings', 'wpMenuItemCloud', 'wpMenuItemVideos', 'wpMenuItemSiteInfo'];
       menuIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('active');
@@ -10966,7 +11301,8 @@
         users: 'wpMenuItemUsers',
         settings: 'wpMenuItemSettings',
         cloud: 'wpMenuItemCloud',
-        videos: 'wpMenuItemVideos'
+        videos: 'wpMenuItemVideos',
+        siteinfo: 'wpMenuItemSiteInfo'
       };
       const activeMenuEl = document.getElementById(activeMenuMap[window.currentWpAdminView]);
       if (activeMenuEl) activeMenuEl.classList.add('active');
@@ -10977,6 +11313,8 @@
         initOwnerSoundSettingsPanel();
       } else if (window.currentWpAdminView === 'dashboard') {
         updateWpDashboardStats();
+      } else if (window.currentWpAdminView === 'siteinfo') {
+        refreshWpSiteInfo();
       } else if (window.currentWpAdminView === 'announcements') {
         renderWpAnnouncementsList();
       } else if (window.currentWpAdminView === 'feedback') {
@@ -11359,8 +11697,163 @@
       const elDec = document.getElementById('statDashboardDecay');
       if (elRev) elRev.textContent = rev;
       if (elDec) elDec.textContent = dec;
+
+      const stDash = getSiteStatsSafe();
+      const elVis = document.getElementById('statDashboardVisits');
+      const elOnl = document.getElementById('statDashboardOnline');
+      if (elVis) elVis.textContent = fmtStatNumber(stDash.visits);
+      if (elOnl) elOnl.textContent = fmtStatNumber(stDash.total);
     }
     window.updateWpDashboardStats = updateWpDashboardStats;
+
+    // =========================================================
+    // THỐNG KÊ WEBSITE (LƯỢT TRUY CẬP, NGƯỜI ĐANG ONLINE) & TAB "THÔNG TIN WEBSITE"
+    // =========================================================
+    function getSiteStatsSafe() {
+      try {
+        if (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.getSiteStats === 'function') {
+          const st = window.DanTranhCloudSync.getSiteStats();
+          if (st && st.updatedAt) return st;
+          // Chưa có nhịp đầu tiên: chỉ hiển thị chính mình
+          const u = (typeof getActiveUserAccount === 'function') ? getActiveUserAccount() : null;
+          const isMember = !!(u && u.username && u.username !== 'guest' && u.role !== 'guest');
+          const inForum = window.currentActiveNavTab === 'forum';
+          return Object.assign({}, st, {
+            total: 1,
+            members: isMember ? [{ username: u.username, name: u.displayName || u.username, role: u.role || '', avatar: '', inForum: inForum }] : [],
+            guests: isMember ? 0 : 1,
+            forumMembers: (isMember && inForum) ? [{ username: u.username, name: u.displayName || u.username, role: u.role || '', avatar: '', inForum: true }] : [],
+            forumGuests: (!isMember && inForum) ? 1 : 0
+          });
+        }
+      } catch (e) {}
+      return { cloudOk: false, visits: 0, today: 0, peak: 0, total: 0, members: [], guests: 0, forumMembers: [], forumGuests: 0, updatedAt: 0 };
+    }
+    window.getSiteStatsSafe = getSiteStatsSafe;
+
+    function fmtStatNumber(n) {
+      return Number(n || 0).toLocaleString('vi-VN');
+    }
+
+    function isWpSiteInfoVisible() {
+      const win = document.getElementById('modalAdmin');
+      const view = document.getElementById('wpViewSiteInfo');
+      return !!(win && view && win.style.display !== 'none' && view.style.display !== 'none');
+    }
+
+    function renderWpSiteInfoView() {
+      const st = getSiteStatsSafe();
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+      setTxt('wpSiVisits', fmtStatNumber(st.visits));
+      setTxt('wpSiToday', fmtStatNumber(st.today));
+      setTxt('wpSiOnline', fmtStatNumber(st.total));
+      setTxt('wpSiOnlineSub', (st.members || []).length + ' thành viên · ' + (st.guests || 0) + ' khách');
+      setTxt('wpSiPeak', fmtStatNumber(st.peak));
+      setTxt('wpSiInForum', fmtStatNumber((st.forumMembers || []).length + (st.forumGuests || 0)));
+
+      // Số liệu hệ thống
+      try {
+        const accounts = (typeof getAllUserAccounts === 'function') ? getAllUserAccounts() : [];
+        setTxt('wpSiAccounts', fmtStatNumber(accounts.length));
+      } catch (e) {}
+      try {
+        const posts = (typeof getAllRedditPosts === 'function') ? getAllRedditPosts() : [];
+        setTxt('wpSiPosts', fmtStatNumber(posts.length));
+        setTxt('wpSiComments', fmtStatNumber(posts.reduce((sum, p) => sum + (Array.isArray(p.comments) ? p.comments.length : 0), 0)));
+      } catch (e) {}
+      try {
+        const vids = JSON.parse(localStorage.getItem('dan_tranh_hdnc_videos_v1') || '[]') || [];
+        setTxt('wpSiVideos', fmtStatNumber(Array.isArray(vids) ? vids.filter(v => v && !v.isPreset).length : 0));
+      } catch (e) {}
+      try { setTxt('wpSiAnnouncements', fmtStatNumber(getStoredAnnouncementsList().length)); } catch (e) {}
+      try { setTxt('wpSiFeedback', fmtStatNumber((typeof getOwnerFeedbackList === 'function' ? getOwnerFeedbackList() : []).length)); } catch (e) {}
+
+      // Thông tin kỹ thuật
+      setTxt('wpSiUrl', window.location.origin + window.location.pathname);
+      setTxt('wpSiUpdated', st.updatedAt ? new Date(st.updatedAt).toLocaleTimeString('vi-VN') : '--');
+      const badge = document.getElementById('wpSiCloudBadge');
+      if (badge) {
+        if (st.cloudOk) {
+          badge.textContent = '🟢 Số liệu đồng bộ toàn hệ thống';
+          badge.style.background = 'rgba(34, 197, 94, 0.18)';
+          badge.style.borderColor = 'rgba(34, 197, 94, 0.45)';
+          badge.style.color = '#86efac';
+        } else {
+          badge.textContent = st.updatedAt ? '⚠️ Chưa kết nối máy chủ: chỉ hiện số liệu máy này' : 'Đang kết nối...';
+          badge.style.background = 'rgba(245, 158, 11, 0.16)';
+          badge.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+          badge.style.color = '#fcd34d';
+        }
+      }
+      try {
+        const health = window.DanTranhCloudSync.getCloudHealth();
+        setTxt('wpSiSync', health.lastError ? ('⚠️ ' + health.lastError) : (health.lastOkAt ? '✅ Hoạt động bình thường' : 'Đang kiểm tra...'));
+      } catch (e) {}
+    }
+    window.renderWpSiteInfoView = renderWpSiteInfoView;
+
+    function refreshWpSiteInfo() {
+      renderWpSiteInfoView();
+      if (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.refreshSiteStats === 'function') {
+        window.DanTranhCloudSync.refreshSiteStats();
+      }
+    }
+    window.refreshWpSiteInfo = refreshWpSiteInfo;
+
+    // =========================================================
+    // WIDGET GÓC MÀN HÌNH: SỐ LƯỢNG NGƯỜI ĐANG DÙNG DIỄN ĐÀN
+    // =========================================================
+    function isForumTabActive() {
+      const pane = document.getElementById('tabContentForum');
+      return !!(pane && pane.style.display !== 'none' && window.getComputedStyle(pane).display !== 'none');
+    }
+
+    function renderForumOnlineWidget() {
+      const w = document.getElementById('forumOnlineWidget');
+      if (!w) return;
+      const show = isForumTabActive();
+      w.style.display = show ? 'inline-flex' : 'none';
+      if (!show) return;
+
+      const st = getSiteStatsSafe();
+      const forumCount = Math.max(1, (st.forumMembers || []).length + (st.forumGuests || 0));
+      const countEl = document.getElementById('fowCount');
+      if (countEl) countEl.textContent = fmtStatNumber(forumCount);
+    }
+    window.renderForumOnlineWidget = renderForumOnlineWidget;
+
+    function initForumOnlineWidget() {
+      const w = document.getElementById('forumOnlineWidget');
+      if (!w || w.dataset.ready === '1') return;
+      w.dataset.ready = '1';
+
+      // Theo dõi việc chuyển tab: hiện/ẩn widget và báo ngay cho máy chủ biết mình đang ở đâu
+      const pane = document.getElementById('tabContentForum');
+      if (pane && typeof MutationObserver === 'function') {
+        let lastActive = isForumTabActive();
+        new MutationObserver(function () {
+          const nowActive = isForumTabActive();
+          renderForumOnlineWidget();
+          if (nowActive !== lastActive) {
+            lastActive = nowActive;
+            if (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.refreshSiteStats === 'function') {
+              window.DanTranhCloudSync.refreshSiteStats();
+            }
+          }
+        }).observe(pane, { attributes: true, attributeFilter: ['style', 'class'] });
+      }
+
+      window.addEventListener('dt-site-stats', function () {
+        renderForumOnlineWidget();
+        if (isForumTabActive() && typeof updateForumRealStats === 'function') updateForumRealStats();
+        if (isWpSiteInfoVisible()) renderWpSiteInfoView();
+        const dash = document.getElementById('wpViewDashboard');
+        if (dash && dash.style.display !== 'none') updateWpDashboardStats();
+      });
+      renderForumOnlineWidget();
+    }
+    window.initForumOnlineWidget = initForumOnlineWidget;
 
     function getStoredAnnouncementsList() {
       if (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.getAnnouncements === 'function') {
@@ -14236,8 +14729,14 @@ function getInitialDefaultRedditPosts() {
           membersEl.textContent = totalMembers;
         }
 
-        // 3. Số người trực tuyến thực tế (dao động chân thực từ 2 đến 6 người)
-        const onlineCount = Math.max(2, Math.min(8, 3 + (posts.length % 3)));
+        // 3. Số người trực tuyến THẬT (đồng bộ qua máy chủ); nếu chưa có dữ liệu thì dùng ước lượng tạm
+        let onlineCount = Math.max(2, Math.min(8, 3 + (posts.length % 3)));
+        try {
+          const st = (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.getSiteStats === 'function')
+            ? window.DanTranhCloudSync.getSiteStats()
+            : null;
+          if (st && st.updatedAt) onlineCount = Math.max(1, st.total || 0);
+        } catch (eSt) {}
         const onlineEl = document.getElementById('forumStatOnline');
         if (onlineEl) {
           onlineEl.innerHTML = `🟢 ${onlineCount}`;
@@ -14280,17 +14779,32 @@ function getInitialDefaultRedditPosts() {
     /* Chọn mục điều hướng diễn đàn (Home, Popular, News, Explore, History) - YÊU CẦU 3 */
     function selectRedditNav(key) {
       const navItems = ['home', 'popular', 'news', 'explore', 'history'];
+      const histWin = document.getElementById('redditHistoryContainer');
+      const histOpen = !!(histWin && histWin.style.display === 'flex');
+
+      // Lịch sử đăng bài là cửa sổ nổi: bấm lần nữa để đóng, không đổi bộ lọc bảng tin
+      if (key === 'history') {
+        if (histOpen) {
+          closeForumHistoryWindow();
+        } else {
+          openForumHistoryWindow();
+        }
+        return;
+      }
+
       navItems.forEach(k => {
         const el = document.getElementById('redditNavItem' + k.charAt(0).toUpperCase() + k.slice(1));
         if (el) {
-          if (k === key) el.classList.add('active');
+          if (k === key || (k === 'history' && histOpen)) el.classList.add('active');
           else el.classList.remove('active');
         }
       });
 
+      window.forumPrevNavKey = key;
+
       const btnTbHistory = document.getElementById('btnTaskbarForumHistory');
       if (btnTbHistory) {
-        btnTbHistory.classList.toggle('active', key === 'history');
+        btnTbHistory.classList.toggle('active', histOpen);
       }
 
       // Đồng bộ thanh taskbar MIT ở trên
@@ -14306,20 +14820,6 @@ function getInitialDefaultRedditPosts() {
       });
 
       const feedContainer = document.getElementById('redditFeedContainer');
-      const historyContainer = document.getElementById('redditHistoryContainer');
-      const aiTopicPanel = document.getElementById('mitAiTopicClusterPanel');
-
-      if (key === 'history') {
-        if (!requireForumLoginForAction()) return;
-        if (feedContainer) feedContainer.style.display = 'none';
-        if (aiTopicPanel) aiTopicPanel.style.display = 'none';
-        if (historyContainer) historyContainer.style.display = 'flex';
-        renderRedditHistoryTab();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-
-      if (historyContainer) historyContainer.style.display = 'none';
       if (feedContainer) feedContainer.style.display = 'flex';
 
       if (key === 'popular') {
@@ -14331,6 +14831,107 @@ function getInitialDefaultRedditPosts() {
       }
     }
     window.selectRedditNav = selectRedditNav;
+
+    // =========================================================
+    // CỬA SỔ NỔI "LỊCH SỬ ĐĂNG BÀI" (kéo thả như khung tạo bài viết)
+    // =========================================================
+    function setForumHistoryNavActive(isActive) {
+      const btn = document.getElementById('btnTaskbarForumHistory');
+      if (btn) btn.classList.toggle('active', isActive);
+      const navEl = document.getElementById('redditNavItemHistory');
+      if (navEl) navEl.classList.toggle('active', isActive);
+    }
+
+    function openForumHistoryWindow() {
+      if (typeof requireForumLoginForAction === 'function' && !requireForumLoginForAction()) return false;
+      const win = document.getElementById('redditHistoryContainer');
+      if (!win) return false;
+      win.classList.remove('fhw-min');
+      win.style.display = 'flex';
+      // Đảm bảo cửa sổ luôn nằm trong màn hình khi mở lại
+      const rect = win.getBoundingClientRect();
+      if (rect.left > window.innerWidth - 120 || rect.top > window.innerHeight - 60 || rect.right < 120 || rect.top < 0) {
+        win.style.left = '';
+        win.style.top = '';
+      }
+      setForumHistoryNavActive(true);
+      bringForumHistoryToFront();
+      renderRedditHistoryTab();
+      return true;
+    }
+    window.openForumHistoryWindow = openForumHistoryWindow;
+
+    function closeForumHistoryWindow() {
+      const win = document.getElementById('redditHistoryContainer');
+      if (win) {
+        win.style.display = 'none';
+        win.classList.remove('fhw-min');
+      }
+      setForumHistoryNavActive(false);
+    }
+    window.closeForumHistoryWindow = closeForumHistoryWindow;
+
+    function toggleForumHistoryMinimize() {
+      const win = document.getElementById('redditHistoryContainer');
+      if (win) win.classList.toggle('fhw-min');
+    }
+    window.toggleForumHistoryMinimize = toggleForumHistoryMinimize;
+
+    function toggleForumHistoryFullscreen() {
+      const win = document.getElementById('redditHistoryContainer');
+      if (!win) return;
+      win.classList.remove('fhw-min');
+      win.classList.toggle('fhw-max');
+    }
+    window.toggleForumHistoryFullscreen = toggleForumHistoryFullscreen;
+
+    function bringForumHistoryToFront() {
+      const win = document.getElementById('redditHistoryContainer');
+      if (win) win.style.zIndex = '99990';
+    }
+    window.bringForumHistoryToFront = bringForumHistoryToFront;
+
+    function initDraggableForumHistoryWindow() {
+      const win = document.getElementById('redditHistoryContainer');
+      const header = document.getElementById('forumHistoryDragHeader');
+      if (!win || !header || header.dataset.dragReady === '1') return;
+      header.dataset.dragReady = '1';
+
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      header.addEventListener('pointerdown', function (e) {
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        if (win.classList.contains('fhw-max')) return;
+        dragging = true;
+        const rect = win.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        win.style.left = origLeft + 'px';
+        win.style.top = origTop + 'px';
+        try { header.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+      });
+
+      header.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        const maxLeft = Math.max(12, window.innerWidth - 120);
+        const maxTop = Math.max(12, window.innerHeight - 56);
+        win.style.left = Math.min(Math.max(8 - (win.offsetWidth - 120), origLeft + (e.clientX - startX)), maxLeft) + 'px';
+        win.style.top = Math.min(Math.max(8, origTop + (e.clientY - startY)), maxTop) + 'px';
+      });
+
+      const stop = function (e) {
+        if (!dragging) return;
+        dragging = false;
+        try { header.releasePointerCapture(e.pointerId); } catch (err) {}
+      };
+      header.addEventListener('pointerup', stop);
+      header.addEventListener('pointercancel', stop);
+    }
+    window.initDraggableForumHistoryWindow = initDraggableForumHistoryWindow;
 
     // =========================================================
     // YÊU CẦU 3: LOGIC TAB ĐỘC LẬP "LỊCH SỬ ĐĂNG BÀI" DIỄN ĐÀN
@@ -15625,23 +16226,24 @@ function getInitialDefaultRedditPosts() {
       const container = document.getElementById('redditRecentPostsList');
       if (!container) return;
 
-      const posts = getAllRedditPosts().slice(0, 4);
+      const posts = getTrendingRedditPosts(4);
       if (!posts.length) {
-        container.innerHTML = '<div style="font-size: 13px; color: #818384; padding: 12px 0; text-align: center;">Chưa có bài viết gần đây.<br><span style="font-size: 12px; color: #efc47b; cursor: pointer; text-decoration: underline;" onclick="openRedditComposer()">+ Đăng bài đầu tiên</span></div>';
+        container.innerHTML = '<div style="font-size: 13px; color: #818384; padding: 12px 0; text-align: center;">Chưa có bài viết nổi bật.<br><span style="font-size: 12px; color: #efc47b; cursor: pointer; text-decoration: underline;" onclick="openRedditComposer()">+ Đăng bài đầu tiên</span></div>';
         return;
       }
 
-      container.innerHTML = posts.map(p => {
+      container.innerHTML = posts.map((p, idx) => {
         const timeAgo = formatRedditTimeAgo(p.timestamp);
         const commentCount = p.comments ? p.comments.length : 0;
         const subKey = normalizeSubredditKey(p.subreddit);
         const subName = getSubredditDisplayName(subKey);
         const subIcon = getSubredditIcon(subKey);
+        const rankMark = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '🔥'));
         return `
           <div class="reddit-recent-post-item" onclick="filterBySubreddit('${escapeRedditHtml(subKey)}'); toggleRedditComments('${p.id}');">
             <div class="reddit-recent-thumb">${formatAvatarMediaHtml(p.subredditAvatar || subIcon, '🪕')}</div>
             <div class="reddit-recent-content">
-              <div class="reddit-recent-meta">${escapeRedditHtml(subName)} • ${timeAgo}</div>
+              <div class="reddit-recent-meta">${rankMark} ${escapeRedditHtml(subName)} • ${timeAgo}</div>
               <div class="reddit-recent-title">${escapeRedditHtml(p.title)}</div>
               <div class="reddit-recent-stats">${p.upvotes || 0} upvotes · ${commentCount} bình luận</div>
             </div>
@@ -15651,12 +16253,29 @@ function getInitialDefaultRedditPosts() {
     }
     window.renderRedditRecentPosts = renderRedditRecentPosts;
 
-    /* Nút Clear xóa danh sách bài viết gần đây */
+    /* Bài viết đang nổi: điểm = tương tác (upvote + 2 × bình luận) giảm dần theo thời gian */
+    function getTrendingRedditPosts(limit) {
+      const now = Date.now();
+      const scored = getAllRedditPosts().map(p => {
+        const ups = Math.max(0, Number(p.upvotes) || 0);
+        const cm = Array.isArray(p.comments) ? p.comments.length : 0;
+        const ageH = Math.max(0, (now - (p.timestamp || now)) / 3600000);
+        const engagement = ups + cm * 2;
+        return { post: p, engagement: engagement, ageH: ageH, score: engagement / Math.pow(ageH + 2, 0.9) };
+      });
+      // Ưu tiên bài trong 14 ngày gần đây; nếu quá ít thì lấy cả các bài cũ hơn
+      const fresh = scored.filter(s => s.ageH <= 24 * 14);
+      const pool = (fresh.length >= limit) ? fresh : scored;
+      pool.sort((a, b) => (b.score - a.score) || ((b.post.timestamp || 0) - (a.post.timestamp || 0)));
+      return pool.slice(0, limit).map(s => s.post);
+    }
+    window.getTrendingRedditPosts = getTrendingRedditPosts;
+
+    /* Nút "Làm mới" danh sách bài viết đang nổi */
     function clearRedditRecentPosts() {
-      if (typeof requireForumLoginForAction === 'function' && !requireForumLoginForAction()) return;
-      const container = document.getElementById('redditRecentPostsList');
-      if (container) {
-        container.innerHTML = '<div style="font-size: 13px; color: #818384; padding: 8px 0;">Đã xóa bài viết gần đây.</div>';
+      renderRedditRecentPosts();
+      if (typeof showActionToast === 'function') {
+        showActionToast('🔥 Đã cập nhật bài viết đang nổi.');
       }
     }
     window.clearRedditRecentPosts = clearRedditRecentPosts;
@@ -16208,6 +16827,8 @@ function getInitialDefaultRedditPosts() {
       if (typeof initAppTheme === 'function') initAppTheme();
       initDraggableOwnerWindow();
       initDraggableForumComposerWindow();
+      initDraggableForumHistoryWindow();
+      initForumOnlineWidget();
       initDraggableAndResizableAiChatWindow();
       initDraggableAndResizableStudioWindow();
       syncHeaderAndAccountUI();

@@ -1964,9 +1964,271 @@
   }
 
   // ============================================================================
+  // THỐNG KÊ WEBSITE: LƯỢT TRUY CẬP & NGƯỜI ĐANG ONLINE (PRESENCE)
+  // Lưu ở một bin riêng (không đụng tới bin dữ liệu chính để tránh vượt giới hạn dung lượng):
+  //   { visits, today:{d,n}, peak, presence:{ <clientId>: {t,u,n,r,a,p} } }
+  //   p = 'f' (đang ở Diễn đàn) | 's' (đang xem phần khác của web)
+  // Mỗi trình duyệt gửi "nhịp tim" 30s/lần, ai không gửi nhịp trong ~100s coi như đã thoát.
+  // ============================================================================
+  var STATS_BIN_ID = 'caafaac';
+  var STATS_BEAT_MS = 30000;
+  var STATS_ONLINE_TTL_MS = 100000;
+  var STATS_PRUNE_AFTER_MS = 600000;
+  var _siteStats = {
+    cloudOk: false,
+    visits: 0,
+    today: 0,
+    peak: 0,
+    total: 0,
+    members: [],
+    guests: 0,
+    forumMembers: [],
+    forumGuests: 0,
+    updatedAt: 0
+  };
+  var _statsBusy = false;
+  var _statsLastRunAt = 0;
+  var _statsTimer = null;
+
+  function getStatsBinUrl() {
+    return getChildBinUrl(STATS_BIN_ID);
+  }
+
+  function getStatsClientId() {
+    try {
+      var id = localStorage.getItem('dt_client_id_v1');
+      if (!id) {
+        id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('dt_client_id_v1', id);
+      }
+      return id;
+    } catch (e) {
+      if (!window._dtTmpClientId) {
+        window._dtTmpClientId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      }
+      return window._dtTmpClientId;
+    }
+  }
+
+  function getVnDayKey() {
+    return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+  }
+
+  function getSelfPresenceEntry() {
+    var u = null;
+    try {
+      if (typeof window.getActiveUserAccount === 'function') u = window.getActiveUserAccount();
+    } catch (e) {}
+    var isMember = !!(u && u.username && u.username !== 'guest' && u.role !== 'guest');
+    var entry = { t: Date.now(), p: (window.currentActiveNavTab === 'forum') ? 'f' : 's' };
+    if (isMember) {
+      entry.u = String(u.username).slice(0, 40);
+      entry.n = String(u.displayName || u.username).slice(0, 30);
+      if (u.role) entry.r = String(u.role).slice(0, 12);
+      var av = u.avatar ? String(u.avatar) : '';
+      if (av && av.length <= 200 && av.indexOf('data:') !== 0) entry.a = av;
+    }
+    return entry;
+  }
+
+  function statsGetBin() {
+    return fetch(getStatsBinUrl() + '?_t=' + Date.now(), { method: 'GET', cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (raw) {
+        var parsed = extractCleanJson(raw);
+        if (parsed && parsed.data && typeof parsed.data === 'string') {
+          var inner = extractCleanJson(parsed.data);
+          if (inner) parsed = inner;
+        }
+        if (!parsed || typeof parsed !== 'object') throw new Error('Dữ liệu thống kê không hợp lệ');
+        return parsed;
+      });
+  }
+
+  function statsPatchBin(patch, keepalive) {
+    return fetch(getStatsBinUrl(), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/merge-patch+json' },
+      body: JSON.stringify(patch),
+      keepalive: !!keepalive
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return true;
+    });
+  }
+
+  // Gom presence thành danh sách thành viên (gộp theo username) + số khách
+  function computeOnlineSnapshot(presence, nowTs) {
+    var memberMap = {};
+    var guests = 0;
+    var forumGuests = 0;
+    Object.keys(presence || {}).forEach(function (cid) {
+      var e = presence[cid];
+      if (!e || !e.t || nowTs - e.t > STATS_ONLINE_TTL_MS) return;
+      var inForum = e.p === 'f';
+      if (e.u) {
+        var cur = memberMap[e.u];
+        if (!cur) {
+          cur = { username: e.u, name: e.n || e.u, role: e.r || '', avatar: e.a || '', inForum: false, t: 0 };
+          memberMap[e.u] = cur;
+        }
+        if (inForum) cur.inForum = true;
+        if (e.t > cur.t) cur.t = e.t;
+      } else {
+        guests++;
+        if (inForum) forumGuests++;
+      }
+    });
+    var members = Object.keys(memberMap).map(function (k) { return memberMap[k]; })
+      .sort(function (a, b) { return b.t - a.t; });
+    return {
+      members: members,
+      guests: guests,
+      forumMembers: members.filter(function (m) { return m.inForum; }),
+      forumGuests: forumGuests,
+      total: members.length + guests
+    };
+  }
+
+  function applyStatsSnapshot(partial) {
+    _siteStats = Object.assign({}, _siteStats, partial, { updatedAt: Date.now() });
+    try {
+      window.dispatchEvent(new CustomEvent('dt-site-stats', { detail: getSiteStats() }));
+    } catch (e) {}
+  }
+
+  function getSiteStats() {
+    return Object.assign({}, _siteStats);
+  }
+
+  function runStatsBeat(force) {
+    if (_statsBusy) return Promise.resolve(false);
+    if (!force && Date.now() - _statsLastRunAt < 4000) return Promise.resolve(false);
+    _statsBusy = true;
+    _statsLastRunAt = Date.now();
+
+    var cid = getStatsClientId();
+    var self = getSelfPresenceEntry();
+    var alreadyCounted = false;
+    try { alreadyCounted = sessionStorage.getItem('dt_visit_counted') === '1'; } catch (e) {}
+
+    return statsGetBin().then(function (data) {
+      var now = Date.now();
+      var presence = (data.presence && typeof data.presence === 'object') ? data.presence : {};
+      var patch = { presence: {} };
+      patch.presence[cid] = self;
+
+      // Dọn các máy đã rời đi lâu (tối đa 12 mục/nhịp để payload luôn nhỏ)
+      var pruned = 0;
+      Object.keys(presence).forEach(function (k) {
+        var e = presence[k];
+        if (k !== cid && (!e || !e.t || now - e.t > STATS_PRUNE_AFTER_MS) && pruned < 12) {
+          patch.presence[k] = null;
+          delete presence[k];
+          pruned++;
+        }
+      });
+      presence[cid] = self;
+
+      var visits = Number(data.visits) || 0;
+      var day = getVnDayKey();
+      var today = (data.today && typeof data.today === 'object') ? data.today : { d: '', n: 0 };
+      var todayCount = (today.d === day) ? (Number(today.n) || 0) : 0;
+
+      if (!alreadyCounted) {
+        visits += 1;
+        todayCount += 1;
+        patch.visits = visits;
+        patch.today = { d: day, n: todayCount };
+      }
+
+      var snap = computeOnlineSnapshot(presence, now);
+      var peak = Number(data.peak) || 0;
+      if (snap.total > peak) {
+        peak = snap.total;
+        patch.peak = peak;
+      }
+
+      return statsPatchBin(patch).then(function () {
+        if (!alreadyCounted) {
+          try { sessionStorage.setItem('dt_visit_counted', '1'); } catch (e) {}
+        }
+        applyStatsSnapshot({
+          cloudOk: true,
+          visits: visits,
+          today: todayCount,
+          peak: peak,
+          total: snap.total,
+          members: snap.members,
+          guests: snap.guests,
+          forumMembers: snap.forumMembers,
+          forumGuests: snap.forumGuests
+        });
+        return true;
+      });
+    }).catch(function (err) {
+      // Không kết nối được máy chủ: hiển thị số liệu cục bộ của máy này
+      var localVisits = 0;
+      try {
+        localVisits = parseInt(localStorage.getItem('dt_local_visits') || '0', 10) || 0;
+        if (!alreadyCounted) {
+          localVisits += 1;
+          localStorage.setItem('dt_local_visits', String(localVisits));
+          sessionStorage.setItem('dt_visit_counted', '1');
+        }
+      } catch (e) {}
+      var selfOnly = computeOnlineSnapshot({ self: self }, Date.now());
+      applyStatsSnapshot({
+        cloudOk: false,
+        visits: Math.max(_siteStats.visits, localVisits),
+        today: _siteStats.today,
+        peak: Math.max(_siteStats.peak, selfOnly.total),
+        total: selfOnly.total,
+        members: selfOnly.members,
+        guests: selfOnly.guests,
+        forumMembers: selfOnly.forumMembers,
+        forumGuests: selfOnly.forumGuests
+      });
+      console.warn('[CloudSync] Thống kê website lỗi:', err && err.message ? err.message : err);
+      return false;
+    }).then(function (ok) {
+      _statsBusy = false;
+      return ok;
+    });
+  }
+
+  function startSiteStatsTicker() {
+    if (_statsTimer) return;
+    setTimeout(function () { runStatsBeat(true); }, 1200);
+    _statsTimer = setInterval(function () {
+      if (!document.hidden) runStatsBeat(false);
+    }, STATS_BEAT_MS);
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) runStatsBeat(true);
+    });
+
+    // Báo rời đi để người khác thấy số online giảm nhanh hơn
+    window.addEventListener('pagehide', function () {
+      try {
+        var patch = { presence: {} };
+        patch.presence[getStatsClientId()] = null;
+        statsPatchBin(patch, true).catch(function () {});
+      } catch (e) {}
+    });
+  }
+
+  // ============================================================================
   // XUẤT ĐỐI TƯỢNG TOÀN CỤC DanTranhCloudSync
   // ============================================================================
   window.DanTranhCloudSync = {
+    // Thống kê website
+    getSiteStats: getSiteStats,
+    refreshSiteStats: function () { return runStatsBeat(true); },
+
     // Thông báo & Trạng thái đọc
     getAnnouncements: getStoredAnnouncements,
     postAnnouncement: postNewAnnouncement,
@@ -2019,6 +2281,7 @@
     updateNotificationBadgeUI();
     triggerCloudHeartbeatSync(); // Đồng bộ ngay khi tải trang
     startPeriodicSyncTicker(3500); // Vòng lặp đồng bộ 3.5s
+    startSiteStatsTicker(); // Lượt truy cập & người đang online
 
     // Kích hoạt đồng bộ ngay khi người dùng quay lại tab trình duyệt hoặc online
     window.addEventListener('focus', function () {
