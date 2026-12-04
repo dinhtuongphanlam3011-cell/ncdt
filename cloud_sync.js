@@ -1974,9 +1974,11 @@
   var STATS_BEAT_MS = 30000;
   var STATS_ONLINE_TTL_MS = 100000;
   var STATS_PRUNE_AFTER_MS = 600000;
+  var _cachedLastVisits = 0;
+  try { _cachedLastVisits = parseInt(localStorage.getItem('dt_last_visits_cache') || '0', 10) || 0; } catch (e) {}
   var _siteStats = {
     cloudOk: false,
-    visits: 0,
+    visits: _cachedLastVisits,
     today: 0,
     peak: 0,
     total: 0,
@@ -2095,6 +2097,9 @@
 
   function applyStatsSnapshot(partial) {
     _siteStats = Object.assign({}, _siteStats, partial, { updatedAt: Date.now() });
+    if (_siteStats.visits > 0) {
+      try { localStorage.setItem('dt_last_visits_cache', String(_siteStats.visits)); } catch (e) {}
+    }
     try {
       window.dispatchEvent(new CustomEvent('dt-site-stats', { detail: getSiteStats() }));
     } catch (e) {}

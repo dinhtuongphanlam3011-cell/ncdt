@@ -10481,8 +10481,8 @@ label {
 
 .reddit-about-stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
   padding: 10px 0;
   border-top: 1px solid rgba(239, 196, 123, 0.15);
   border-bottom: 1px solid rgba(239, 196, 123, 0.15);
