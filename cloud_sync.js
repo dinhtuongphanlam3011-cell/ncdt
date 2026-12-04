@@ -1975,7 +1975,20 @@
   var STATS_ONLINE_TTL_MS = 100000;
   var STATS_PRUNE_AFTER_MS = 600000;
   var _cachedLastVisits = 0;
-  try { _cachedLastVisits = parseInt(localStorage.getItem('dt_last_visits_cache') || '0', 10) || 0; } catch (e) {}
+  var _cachedDaily = {};
+  var _cachedMonthly = {};
+  try {
+    _cachedLastVisits = parseInt(localStorage.getItem('dt_last_visits_cache') || '0', 10) || 0;
+    var _trfRaw = localStorage.getItem('dt_traffic_history_cache_v1');
+    if (_trfRaw) {
+      var _trfParsed = JSON.parse(_trfRaw);
+      if (_trfParsed && typeof _trfParsed === 'object') {
+        if (!_cachedLastVisits && _trfParsed.visits) _cachedLastVisits = Number(_trfParsed.visits) || 0;
+        if (_trfParsed.daily && typeof _trfParsed.daily === 'object') _cachedDaily = _trfParsed.daily;
+        if (_trfParsed.monthly && typeof _trfParsed.monthly === 'object') _cachedMonthly = _trfParsed.monthly;
+      }
+    }
+  } catch (e) {}
   var _siteStats = {
     cloudOk: false,
     visits: _cachedLastVisits,
@@ -1986,6 +1999,8 @@
     guests: 0,
     forumMembers: [],
     forumGuests: 0,
+    daily: _cachedDaily,
+    monthly: _cachedMonthly,
     updatedAt: 0
   };
   var _statsBusy = false;
@@ -2101,6 +2116,13 @@
       try { localStorage.setItem('dt_last_visits_cache', String(_siteStats.visits)); } catch (e) {}
     }
     try {
+      localStorage.setItem('dt_traffic_history_cache_v1', JSON.stringify({
+        visits: _siteStats.visits || 0,
+        daily: _siteStats.daily || {},
+        monthly: _siteStats.monthly || {}
+      }));
+    } catch (e) {}
+    try {
       window.dispatchEvent(new CustomEvent('dt-site-stats', { detail: getSiteStats() }));
     } catch (e) {}
   }
@@ -2140,14 +2162,50 @@
 
       var visits = Number(data.visits) || 0;
       var day = getVnDayKey();
+      var monthKey = day.slice(0, 7);
       var today = (data.today && typeof data.today === 'object') ? data.today : { d: '', n: 0 };
       var todayCount = (today.d === day) ? (Number(today.n) || 0) : 0;
+
+      var daily = (data.daily && typeof data.daily === 'object') ? Object.assign({}, data.daily) : {};
+      var monthly = (data.monthly && typeof data.monthly === 'object') ? Object.assign({}, data.monthly) : {};
+
+      // Kế thừa dữ liệu hôm nay / tổng trước đó nếu chưa có lịch sử ngày/tháng
+      if (today.d && Number(today.n) > 0 && !daily[today.d]) {
+        daily[today.d] = Number(today.n);
+      }
+      if (visits > 0 && Object.keys(monthly).length === 0) {
+        monthly[monthKey] = visits;
+      }
 
       if (!alreadyCounted) {
         visits += 1;
         todayCount += 1;
+        daily[day] = (Number(daily[day]) || 0) + 1;
+        monthly[monthKey] = (Number(monthly[monthKey]) || 0) + 1;
         patch.visits = visits;
         patch.today = { d: day, n: todayCount };
+        patch.daily = {};
+        patch.daily[day] = daily[day];
+        patch.monthly = {};
+        patch.monthly[monthKey] = monthly[monthKey];
+
+        // Giữ gọn lịch sử tối đa ~65 ngày và ~18 tháng để bin luôn nhẹ
+        var cutoffDay = new Date(now + 7 * 3600000 - 65 * 86400000).toISOString().slice(0, 10);
+        var prunedDays = 0;
+        Object.keys(daily).forEach(function (dk) {
+          if (dk < cutoffDay && prunedDays < 15) {
+            patch.daily[dk] = null;
+            delete daily[dk];
+            prunedDays++;
+          }
+        });
+        var mKeys = Object.keys(monthly).sort();
+        if (mKeys.length > 18) {
+          for (var mi = 0; mi < mKeys.length - 18; mi++) {
+            patch.monthly[mKeys[mi]] = null;
+            delete monthly[mKeys[mi]];
+          }
+        }
       }
 
       var snap = computeOnlineSnapshot(presence, now);
@@ -2170,17 +2228,25 @@
           members: snap.members,
           guests: snap.guests,
           forumMembers: snap.forumMembers,
-          forumGuests: snap.forumGuests
+          forumGuests: snap.forumGuests,
+          daily: daily,
+          monthly: monthly
         });
         return true;
       });
     }).catch(function (err) {
       // Không kết nối được máy chủ: hiển thị số liệu cục bộ của máy này
       var localVisits = 0;
+      var localDaily = Object.assign({}, _siteStats.daily || {});
+      var localMonthly = Object.assign({}, _siteStats.monthly || {});
+      var offDay = getVnDayKey();
+      var offMonth = offDay.slice(0, 7);
       try {
         localVisits = parseInt(localStorage.getItem('dt_local_visits') || '0', 10) || 0;
         if (!alreadyCounted) {
           localVisits += 1;
+          localDaily[offDay] = (Number(localDaily[offDay]) || 0) + 1;
+          localMonthly[offMonth] = (Number(localMonthly[offMonth]) || 0) + 1;
           localStorage.setItem('dt_local_visits', String(localVisits));
           sessionStorage.setItem('dt_visit_counted', '1');
         }
@@ -2195,7 +2261,9 @@
         members: selfOnly.members,
         guests: selfOnly.guests,
         forumMembers: selfOnly.forumMembers,
-        forumGuests: selfOnly.forumGuests
+        forumGuests: selfOnly.forumGuests,
+        daily: localDaily,
+        monthly: localMonthly
       });
       console.warn('[CloudSync] Thống kê website lỗi:', err && err.message ? err.message : err);
       return false;

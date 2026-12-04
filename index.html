@@ -460,6 +460,165 @@
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(239, 196, 123, 0.2);
     }
+    /* ===== Admin: Tab Truy cập tháng (Dashboard biểu đồ tối hiện đại) ===== */
+    .wp-trf-shell {
+      background: linear-gradient(180deg, #070b18 0%, #050812 100%);
+      border: 1px solid rgba(124, 138, 255, 0.2);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      color: #f8fafc;
+    }
+    .wp-trf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .wp-trf-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .wp-trf-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .wp-trf-mode-group {
+      display: inline-flex;
+      background: #0d1326;
+      border: 1px solid rgba(130, 145, 255, 0.2);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .wp-trf-mode-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .wp-trf-mode-btn:hover {
+      color: #ffffff;
+    }
+    .wp-trf-mode-btn.active {
+      background: #635bff;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(99, 91, 255, 0.45);
+    }
+    .wp-trf-refresh-btn {
+      background: #0d1326;
+      border: 1px solid rgba(130, 145, 255, 0.24);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .wp-trf-refresh-btn:hover {
+      border-color: rgba(124, 107, 255, 0.6);
+      color: #ffffff;
+    }
+    .wp-trf-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .wp-trf-kpi-card {
+      background: #0d1326;
+      border: 1px solid rgba(130, 145, 255, 0.16);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .wp-trf-kpi-card:hover {
+      border-color: rgba(124, 107, 255, 0.42);
+      transform: translateY(-1px);
+    }
+    .wp-trf-kpi-icon {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .wp-trf-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .wp-trf-kpi-val {
+      font-size: 32px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .wp-trf-kpi-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .wp-trf-chart-card {
+      position: relative;
+      background: #0d1326;
+      border: 1px solid rgba(130, 145, 255, 0.16);
+      border-radius: 18px;
+      padding: 18px 20px 14px;
+    }
+    .wp-trf-chart-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .wp-trf-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(9, 13, 28, 0.96);
+      border: 1px solid rgba(124, 107, 255, 0.55);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      display: none;
+      z-index: 10;
+      white-space: nowrap;
+    }
+    @media (max-width: 760px) {
+      .wp-trf-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .wp-trf-shell {
+        padding: 16px 14px;
+      }
+    }
     #formRedditCreatePost {
       display: flex;
       flex-direction: column;
@@ -3759,6 +3918,16 @@
             </a>
           </li>
 
+          <!-- Thống kê truy cập theo tháng (Tab riêng kiểu Dashboard biểu đồ) -->
+          <li class="wp-menu-item-wrap" id="wpMenuItemTraffic">
+            <a class="wp-menu-item-link" onclick="switchWpAdminView('traffic')" title="Thống kê lượt truy cập trong tháng &amp; biểu đồ">
+              <div class="wp-menu-item-inner">
+                <span class="wp-menu-icon">📈</span>
+                <span class="wp-menu-text">Truy cập tháng</span>
+              </div>
+            </a>
+          </li>
+
           <!-- Cài đặt hệ thống (Settings) -->
           <li class="wp-menu-item-wrap" id="wpMenuItemSettings">
             <a class="wp-menu-item-link" onclick="switchWpAdminView('settings')" title="Cài đặt hệ thống">
@@ -4419,6 +4588,78 @@
               <div>🧊 Đồ họa: <strong style="color: #ffea9f;">Three.js WebGL</strong></div>
               <div>☁️ Máy chủ đồng bộ: <strong id="wpSiSync" style="color: #ffea9f;">--</strong></div>
               <div>🕒 Cập nhật số liệu lúc: <strong id="wpSiUpdated" style="color: #ffea9f;">--</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =========================================================
+             VIEW 9: TRUY CẬP THÁNG (BẢNG ĐIỀU KHIỂN LƯỢT TRUY CẬP & BIỂU ĐỒ ĐƯỜNG MƯỢT)
+             ========================================================= -->
+        <div id="wpViewTraffic" class="wp-view-section" style="display: none;">
+          <div class="wp-trf-shell">
+            <div class="wp-trf-header">
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <h1 class="wp-trf-title">BẢNG ĐIỀU KHIỂN TRUY CẬP</h1>
+                <span id="trfHeaderMonthBadge" style="font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(99, 91, 255, 0.16); border: 1px solid rgba(99, 91, 255, 0.4); color: #a5b4fc;">Tháng --/----</span>
+              </div>
+              <div class="wp-trf-actions">
+                <div class="wp-trf-mode-group" role="tablist" aria-label="Chế độ biểu đồ">
+                  <button type="button" class="wp-trf-mode-btn active" id="btnTrfModeMonth" onclick="setWpTrafficChartMode('month')">Trong tháng</button>
+                  <button type="button" class="wp-trf-mode-btn" id="btnTrfModeWeek" onclick="setWpTrafficChartMode('week')">7 ngày gần đây</button>
+                </div>
+                <button type="button" class="wp-trf-refresh-btn" onclick="refreshWpTrafficView()" title="Cập nhật số liệu truy cập mới nhất">🔄 Làm mới</button>
+              </div>
+            </div>
+
+            <!-- 3 THẺ CHỈ SỐ CHÍNH -->
+            <div class="wp-trf-kpi-grid">
+              <div class="wp-trf-kpi-card">
+                <span class="wp-trf-kpi-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6c7bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                </span>
+                <div class="wp-trf-kpi-label">TRUY CẬP THÁNG NÀY</div>
+                <div class="wp-trf-kpi-val" id="trfMonthVisits">0</div>
+                <div class="wp-trf-kpi-sub" id="trfMonthSub">Lượt truy cập trong tháng</div>
+              </div>
+
+              <div class="wp-trf-kpi-card">
+                <span class="wp-trf-kpi-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </span>
+                <div class="wp-trf-kpi-label">NGƯỜI TRUY CẬP HIỆN TẠI</div>
+                <div class="wp-trf-kpi-val" id="trfCurrentOnline">1</div>
+                <div class="wp-trf-kpi-sub" id="trfCurrentSub">Đang trực tuyến trên website</div>
+              </div>
+
+              <div class="wp-trf-kpi-card">
+                <span class="wp-trf-kpi-icon" id="trfGrowthIconWrap" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="8 12 12 8 16 12"/>
+                    <line x1="12" y1="16" x2="12" y2="8"/>
+                  </svg>
+                </span>
+                <div class="wp-trf-kpi-label">TỈ LỆ TĂNG - GIẢM SO VỚI THÁNG TRƯỚC</div>
+                <div class="wp-trf-kpi-val" id="trfGrowthRate">0.0%</div>
+                <div class="wp-trf-kpi-sub" id="trfGrowthSub">Tháng trước: 0 lượt</div>
+              </div>
+            </div>
+
+            <!-- BIỂU ĐỒ ĐƯỜNG CONG MƯỢT -->
+            <div class="wp-trf-chart-card" id="trfChartCard">
+              <div class="wp-trf-chart-top">
+                <span id="trfChartSubtitle" style="font-weight: 700; color: #cbd5e1;">Biểu đồ lượt truy cập theo ngày</span>
+                <span id="trfChartPeak" style="color: #94a3b8;">Cao nhất: --</span>
+              </div>
+              <div id="trfChartSvgWrap" style="position: relative; width: 100%; min-height: 260px;"></div>
+              <div id="trfChartTooltip" class="wp-trf-tooltip"></div>
             </div>
           </div>
         </div>
@@ -11304,7 +11545,7 @@
       window.currentWpAdminView = viewKey || 'posts';
 
       // 1. Ẩn tất cả các view section
-      const viewIds = ['wpViewPosts', 'wpViewDashboard', 'wpViewSoundMaster', 'wpViewAnnouncements', 'wpViewFeedback', 'wpViewUsers', 'wpViewSettings', 'wpViewCloud', 'wpViewVideos', 'wpViewSiteInfo'];
+      const viewIds = ['wpViewPosts', 'wpViewDashboard', 'wpViewSoundMaster', 'wpViewAnnouncements', 'wpViewFeedback', 'wpViewUsers', 'wpViewSettings', 'wpViewCloud', 'wpViewVideos', 'wpViewSiteInfo', 'wpViewTraffic'];
       viewIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
@@ -11321,13 +11562,14 @@
         settings: 'wpViewSettings',
         cloud: 'wpViewCloud',
         videos: 'wpViewVideos',
-        siteinfo: 'wpViewSiteInfo'
+        siteinfo: 'wpViewSiteInfo',
+        traffic: 'wpViewTraffic'
       };
       const activeEl = document.getElementById(targetViewMap[window.currentWpAdminView] || 'wpViewPosts');
       if (activeEl) activeEl.style.display = 'block';
 
       // 3. Highlight menu item tương ứng
-      const menuIds = ['wpMenuItemDashboard', 'wpMenuItemPosts', 'wpMenuItemAnnouncements', 'wpMenuItemFeedback', 'wpMenuItemUsers', 'wpMenuItemSettings', 'wpMenuItemCloud', 'wpMenuItemVideos', 'wpMenuItemSiteInfo'];
+      const menuIds = ['wpMenuItemDashboard', 'wpMenuItemPosts', 'wpMenuItemAnnouncements', 'wpMenuItemFeedback', 'wpMenuItemUsers', 'wpMenuItemSettings', 'wpMenuItemCloud', 'wpMenuItemVideos', 'wpMenuItemSiteInfo', 'wpMenuItemTraffic'];
       menuIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('active');
@@ -11342,7 +11584,8 @@
         settings: 'wpMenuItemSettings',
         cloud: 'wpMenuItemCloud',
         videos: 'wpMenuItemVideos',
-        siteinfo: 'wpMenuItemSiteInfo'
+        siteinfo: 'wpMenuItemSiteInfo',
+        traffic: 'wpMenuItemTraffic'
       };
       const activeMenuEl = document.getElementById(activeMenuMap[window.currentWpAdminView]);
       if (activeMenuEl) activeMenuEl.classList.add('active');
@@ -11355,6 +11598,8 @@
         updateWpDashboardStats();
       } else if (window.currentWpAdminView === 'siteinfo') {
         refreshWpSiteInfo();
+      } else if (window.currentWpAdminView === 'traffic') {
+        refreshWpTrafficView();
       } else if (window.currentWpAdminView === 'announcements') {
         renderWpAnnouncementsList();
       } else if (window.currentWpAdminView === 'feedback') {
@@ -11842,6 +12087,264 @@
     window.refreshWpSiteInfo = refreshWpSiteInfo;
 
     // =========================================================
+    // TAB ADMIN: TRUY CẬP THÁNG & BIỂU ĐỒ ĐƯỜNG MƯỢT
+    // =========================================================
+    window.wpTrafficChartMode = 'month'; // 'month' | 'week'
+
+    function isWpTrafficVisible() {
+      const win = document.getElementById('modalAdmin');
+      const view = document.getElementById('wpViewTraffic');
+      return !!(win && view && win.style.display !== 'none' && view.style.display !== 'none');
+    }
+
+    function setWpTrafficChartMode(mode) {
+      window.wpTrafficChartMode = (mode === 'week') ? 'week' : 'month';
+      const btnM = document.getElementById('btnTrfModeMonth');
+      const btnW = document.getElementById('btnTrfModeWeek');
+      if (btnM) btnM.classList.toggle('active', window.wpTrafficChartMode === 'month');
+      if (btnW) btnW.classList.toggle('active', window.wpTrafficChartMode === 'week');
+      renderWpTrafficView();
+    }
+    window.setWpTrafficChartMode = setWpTrafficChartMode;
+
+    function buildSmoothSvgPath(pts, minY, maxY) {
+      if (!pts || pts.length === 0) return '';
+      if (pts.length === 1) return 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+      const clampY = y => Math.max(minY, Math.min(maxY, y));
+      let d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i > 0 ? i - 1 : i];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
+        d += ' C ' + cp1x.toFixed(1) + ' ' + cp1y.toFixed(1) + ', ' + cp2x.toFixed(1) + ' ' + cp2y.toFixed(1) + ', ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+      }
+      return d;
+    }
+
+    function renderWpTrafficChart(series) {
+      const wrap = document.getElementById('trfChartSvgWrap');
+      const tip = document.getElementById('trfChartTooltip');
+      if (!wrap) return;
+      if (tip) tip.style.display = 'none';
+
+      const W = 760;
+      const H = 260;
+      const padL = 42;
+      const padR = 18;
+      const padT = 18;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const plotBottom = padT + plotH;
+
+      const maxVal = series.reduce((mx, d) => Math.max(mx, d.value), 0);
+      const step = Math.max(1, Math.ceil(maxVal / 4));
+      const maxY = step * 4;
+
+      const pts = series.map((item, idx) => {
+        const x = padL + (series.length > 1 ? (idx / (series.length - 1)) * plotW : plotW / 2);
+        const y = plotBottom - (item.value / maxY) * plotH;
+        return { x, y, item };
+      });
+
+      // Lưới ngang nét đứt + nhãn trục Y (5 mức từ 0 -> maxY)
+      let gridHtml = '';
+      for (let g = 0; g <= 4; g++) {
+        const val = step * g;
+        const gy = (plotBottom - (g / 4) * plotH).toFixed(1);
+        gridHtml += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="rgba(148, 163, 184, 0.16)" stroke-width="1" stroke-dasharray="3 4" />`;
+        gridHtml += `<text x="${padL - 10}" y="${Number(gy) + 4}" text-anchor="end" fill="#64748b" font-size="11" font-weight="600">${fmtStatNumber(val)}</text>`;
+      }
+
+      // Nhãn trục X (không để chữ chồng lên nhau khi xem 30-31 ngày)
+      const labelStep = series.length <= 10 ? 1 : 5;
+      let xAxisHtml = '';
+      pts.forEach((p, idx) => {
+        const show = (idx === 0 || idx === pts.length - 1 || (idx + 1) % labelStep === 0);
+        if (show) {
+          xAxisHtml += `<text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">${escapeRedditHtml(p.item.shortLabel)}</text>`;
+        }
+      });
+
+      const linePath = buildSmoothSvgPath(pts, padT, plotBottom);
+      const areaPath = linePath + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + plotBottom + ' L ' + pts[0].x.toFixed(1) + ' ' + plotBottom + ' Z';
+
+      const sliceW = pts.length > 1 ? plotW / (pts.length - 1) : plotW;
+      const hitsHtml = pts.map((p, idx) => {
+        const rx = Math.max(padL, p.x - sliceW / 2);
+        const rw = Math.min(W - padR - rx, sliceW);
+        return `<rect class="trf-hit-slice" data-idx="${idx}" x="${rx.toFixed(1)}" y="${padT}" width="${Math.max(4, rw).toFixed(1)}" height="${plotH}" fill="transparent" style="cursor: crosshair;" />`;
+      }).join('');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width: 100%; height: 260px; display: block; overflow: visible;">
+          <defs>
+            <linearGradient id="trfAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6e63ff" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#6e63ff" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          ${xAxisHtml}
+          <path d="${areaPath}" fill="url(#trfAreaGrad)" />
+          <path d="${linePath}" fill="none" stroke="#7c6bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <line id="trfHoverLine" x1="0" y1="${padT}" x2="0" y2="${plotBottom}" stroke="rgba(165, 180, 252, 0.4)" stroke-width="1" stroke-dasharray="3 3" style="display: none;" />
+          <circle id="trfHoverDot" cx="0" cy="0" r="5" fill="#7c6bff" stroke="#ffffff" stroke-width="2" style="display: none;" />
+          ${hitsHtml}
+        </svg>
+      `;
+
+      const svg = wrap.querySelector('svg');
+      const dot = document.getElementById('trfHoverDot');
+      const vLine = document.getElementById('trfHoverLine');
+      if (!svg || !tip) return;
+
+      svg.querySelectorAll('.trf-hit-slice').forEach(rect => {
+        rect.addEventListener('mouseenter', function () {
+          const idx = Number(this.getAttribute('data-idx'));
+          const p = pts[idx];
+          if (!p) return;
+          if (dot) {
+            dot.setAttribute('cx', p.x.toFixed(1));
+            dot.setAttribute('cy', p.y.toFixed(1));
+            dot.style.display = 'block';
+          }
+          if (vLine) {
+            vLine.setAttribute('x1', p.x.toFixed(1));
+            vLine.setAttribute('x2', p.x.toFixed(1));
+            vLine.style.display = 'block';
+          }
+          tip.innerHTML = `<span style="color:#a5b4fc;">${escapeRedditHtml(p.item.fullLabel)}</span> · <span style="color:#fff;">${fmtStatNumber(p.item.value)} lượt</span>`;
+          tip.style.display = 'block';
+          const pctX = (p.x / W) * wrap.clientWidth;
+          const pctY = (p.y / H) * 260;
+          tip.style.left = Math.min(Math.max(8, pctX - tip.offsetWidth / 2), Math.max(8, wrap.clientWidth - tip.offsetWidth - 8)) + 'px';
+          tip.style.top = Math.max(4, pctY - 38) + 'px';
+        });
+      });
+
+      svg.addEventListener('mouseleave', function () {
+        if (dot) dot.style.display = 'none';
+        if (vLine) vLine.style.display = 'none';
+        tip.style.display = 'none';
+      });
+    }
+
+    function renderWpTrafficView() {
+      const st = getSiteStatsSafe();
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+      // Ngày/tháng hiện tại theo giờ Việt Nam (UTC+7)
+      const vnNow = new Date(Date.now() + 7 * 3600000);
+      const curYear = vnNow.getUTCFullYear();
+      const curMonth = vnNow.getUTCMonth() + 1;
+      const curMonthStr = String(curMonth).padStart(2, '0');
+      const curMonthKey = curYear + '-' + curMonthStr;
+      const prevYear = (curMonth === 1) ? curYear - 1 : curYear;
+      const prevMonth = (curMonth === 1) ? 12 : curMonth - 1;
+      const prevMonthKey = prevYear + '-' + String(prevMonth).padStart(2, '0');
+      const daysInMonth = new Date(Date.UTC(curYear, curMonth, 0)).getUTCDate();
+
+      const daily = (st.daily && typeof st.daily === 'object') ? st.daily : {};
+      const monthly = (st.monthly && typeof st.monthly === 'object') ? st.monthly : {};
+
+      const sumMonthFromDaily = keyPrefix => Object.keys(daily).reduce((sum, dk) => (
+        dk.indexOf(keyPrefix + '-') === 0 ? sum + (Number(daily[dk]) || 0) : sum
+      ), 0);
+
+      const monthVisits = Math.max(sumMonthFromDaily(curMonthKey), Number(monthly[curMonthKey]) || 0);
+      const prevMonthVisits = Math.max(sumMonthFromDaily(prevMonthKey), Number(monthly[prevMonthKey]) || 0);
+      const currentOnline = Math.max(1, Number(st.total) || 0);
+
+      let growthText = '0.0%';
+      let growthColor = '#e2e8f0';
+      let isUp = true;
+      if (prevMonthVisits > 0) {
+        const pct = ((monthVisits - prevMonthVisits) / prevMonthVisits) * 100;
+        isUp = pct >= 0;
+        growthText = (pct > 0 ? '+' : '') + pct.toFixed(1) + '%';
+        growthColor = pct > 0 ? '#4ade80' : (pct < 0 ? '#fb7185' : '#e2e8f0');
+      } else if (monthVisits > 0) {
+        isUp = true;
+        growthText = '+100.0%';
+        growthColor = '#4ade80';
+      }
+
+      setTxt('trfHeaderMonthBadge', 'Tháng ' + curMonthStr + '/' + curYear);
+      setTxt('trfMonthVisits', fmtStatNumber(monthVisits));
+      setTxt('trfMonthSub', 'Trong tháng ' + curMonthStr + '/' + curYear + ' · Tổng tích lũy: ' + fmtStatNumber(st.visits));
+      setTxt('trfCurrentOnline', fmtStatNumber(currentOnline));
+      setTxt('trfCurrentSub', (st.members || []).length + ' thành viên · ' + (st.guests || 0) + ' khách đang trực tuyến');
+
+      const growthEl = document.getElementById('trfGrowthRate');
+      if (growthEl) {
+        growthEl.textContent = growthText;
+        growthEl.style.color = growthColor;
+      }
+      setTxt('trfGrowthSub', 'Tháng trước (' + String(prevMonth).padStart(2, '0') + '/' + prevYear + '): ' + fmtStatNumber(prevMonthVisits) + ' lượt');
+
+      const iconWrap = document.getElementById('trfGrowthIconWrap');
+      if (iconWrap) {
+        const stroke = isUp ? '#22c55e' : '#f43f5e';
+        const ptsArrow = isUp ? '8 12 12 8 16 12' : '8 12 12 16 16 12';
+        iconWrap.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="${ptsArrow}"/><line x1="12" y1="${isUp ? 16 : 8}" x2="12" y2="${isUp ? 8 : 16}"/></svg>`;
+      }
+
+      // Chuẩn bị dữ liệu chuỗi ngày cho biểu đồ
+      let series = [];
+      if (window.wpTrafficChartMode === 'week') {
+        const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(vnNow.getTime() - i * 86400000);
+          const dk = d.toISOString().slice(0, 10);
+          const dd = String(d.getUTCDate()).padStart(2, '0');
+          const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+          series.push({
+            shortLabel: dayNames[d.getUTCDay()] + ' (' + dd + '/' + mm + ')',
+            fullLabel: dayNames[d.getUTCDay()] + ', ' + dd + '/' + mm + '/' + d.getUTCFullYear(),
+            value: Number(daily[dk]) || 0
+          });
+        }
+        setTxt('trfChartSubtitle', 'Biểu đồ lượt truy cập 7 ngày gần đây');
+      } else {
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+          const dd = String(dayNum).padStart(2, '0');
+          const dk = curMonthKey + '-' + dd;
+          series.push({
+            shortLabel: dd + '/' + curMonthStr,
+            fullLabel: 'Ngày ' + dd + '/' + curMonthStr + '/' + curYear,
+            value: Number(daily[dk]) || 0
+          });
+        }
+        setTxt('trfChartSubtitle', 'Biểu đồ lượt truy cập từng ngày — Tháng ' + curMonthStr + '/' + curYear);
+      }
+
+      let peakItem = null;
+      series.forEach(s => {
+        if (!peakItem || s.value > peakItem.value) peakItem = s;
+      });
+      setTxt('trfChartPeak', (peakItem && peakItem.value > 0)
+        ? ('Cao nhất: ' + fmtStatNumber(peakItem.value) + ' lượt (' + peakItem.shortLabel + ')')
+        : 'Chưa có lượt truy cập trong kỳ');
+
+      renderWpTrafficChart(series);
+    }
+    window.renderWpTrafficView = renderWpTrafficView;
+
+    function refreshWpTrafficView() {
+      renderWpTrafficView();
+      if (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.refreshSiteStats === 'function') {
+        window.DanTranhCloudSync.refreshSiteStats();
+      }
+    }
+    window.refreshWpTrafficView = refreshWpTrafficView;
+
+    // =========================================================
     // WIDGET GÓC MÀN HÌNH: SỐ LƯỢNG NGƯỜI ĐANG DÙNG DIỄN ĐÀN
     // =========================================================
     function isForumTabActive() {
@@ -11890,6 +12393,7 @@
         renderForumOnlineWidget();
         if (isForumTabActive() && typeof updateForumRealStats === 'function') updateForumRealStats();
         if (isWpSiteInfoVisible()) renderWpSiteInfoView();
+        if (isWpTrafficVisible()) renderWpTrafficView();
         const dash = document.getElementById('wpViewDashboard');
         if (dash && dash.style.display !== 'none') updateWpDashboardStats();
       });
