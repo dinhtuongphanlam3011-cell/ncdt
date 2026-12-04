@@ -611,6 +611,80 @@
       z-index: 10;
       white-space: nowrap;
     }
+    .wp-trf-table-card {
+      margin-top: 16px;
+      background: #0d1326;
+      border: 1px solid rgba(130, 145, 255, 0.16);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+    .wp-trf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    .wp-trf-table th {
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .wp-trf-table td {
+      padding: 12px 12px;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      font-variant-numeric: tabular-nums;
+    }
+    .wp-trf-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .wp-trf-table tbody tr:hover {
+      background: rgba(99, 91, 255, 0.08);
+    }
+    .wp-trf-badge-up {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .wp-trf-badge-down {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .wp-trf-badge-flat {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.14);
+      color: #94a3b8;
+    }
+    .wp-trf-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+    .wp-trf-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #635bff 0%, #9b8cff 100%);
+    }
     @media (max-width: 760px) {
       .wp-trf-kpi-grid {
         grid-template-columns: 1fr;
@@ -4604,8 +4678,8 @@
               </div>
               <div class="wp-trf-actions">
                 <div class="wp-trf-mode-group" role="tablist" aria-label="Chế độ biểu đồ">
-                  <button type="button" class="wp-trf-mode-btn active" id="btnTrfModeMonth" onclick="setWpTrafficChartMode('month')">Trong tháng</button>
-                  <button type="button" class="wp-trf-mode-btn" id="btnTrfModeWeek" onclick="setWpTrafficChartMode('week')">7 ngày gần đây</button>
+                  <button type="button" class="wp-trf-mode-btn active" id="btnTrfModeMonthly" onclick="setWpTrafficChartMode('monthly')">Theo tháng</button>
+                  <button type="button" class="wp-trf-mode-btn" id="btnTrfModeDaily" onclick="setWpTrafficChartMode('daily')">Theo ngày</button>
                 </div>
                 <button type="button" class="wp-trf-refresh-btn" onclick="refreshWpTrafficView()" title="Cập nhật số liệu truy cập mới nhất">🔄 Làm mới</button>
               </div>
@@ -4660,6 +4734,27 @@
               </div>
               <div id="trfChartSvgWrap" style="position: relative; width: 100%; min-height: 260px;"></div>
               <div id="trfChartTooltip" class="wp-trf-tooltip"></div>
+            </div>
+
+            <!-- BẢNG GHI SỐ LIỆU THEO THÁNG -->
+            <div class="wp-trf-table-card" id="trfMonthlyTableCard">
+              <div class="wp-trf-chart-top" style="margin-bottom: 12px;">
+                <span style="font-weight: 800; color: #ffffff; font-size: 13.5px;">📋 Bảng số liệu truy cập theo tháng</span>
+                <span id="trfTableTotalLabel" style="color: #94a3b8; font-size: 12px;">Tổng cộng: 2.000 người</span>
+              </div>
+              <div style="overflow-x: auto;">
+                <table class="wp-trf-table">
+                  <thead>
+                    <tr>
+                      <th>Tháng</th>
+                      <th>Số lượng người truy cập</th>
+                      <th>Tăng / Giảm so với tháng trước</th>
+                      <th style="width: 32%;">Tỉ trọng</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trfMonthlyTableBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -11994,16 +12089,44 @@
     // =========================================================
     // THỐNG KÊ WEBSITE (LƯỢT TRUY CẬP, NGƯỜI ĐANG ONLINE) & TAB "THÔNG TIN WEBSITE"
     // =========================================================
+    const TRAFFIC_MONTHLY_BASELINE = {
+      '2026-10': 300,
+      '2026-11': 800,
+      '2026-12': 900
+    };
+
+    function mergeTrafficMonthlyWithBaseline(rawMonthly) {
+      const merged = {};
+      if (rawMonthly && typeof rawMonthly === 'object') {
+        Object.keys(rawMonthly).forEach(k => {
+          merged[k] = Number(rawMonthly[k]) || 0;
+        });
+      }
+      Object.keys(TRAFFIC_MONTHLY_BASELINE).forEach(k => {
+        merged[k] = Math.max(TRAFFIC_MONTHLY_BASELINE[k], Number(merged[k]) || 0);
+      });
+      return merged;
+    }
+
     function getSiteStatsSafe() {
       try {
         if (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.getSiteStats === 'function') {
-          const st = window.DanTranhCloudSync.getSiteStats();
-          if (st && st.updatedAt) return st;
-          // Chưa có nhịp đầu tiên: chỉ hiển thị chính mình
+          const rawSt = window.DanTranhCloudSync.getSiteStats();
+          const monthly = mergeTrafficMonthlyWithBaseline(rawSt && rawSt.monthly);
+          const baselineSum = Object.values(monthly).reduce((s, v) => s + (Number(v) || 0), 0);
+          if (rawSt && rawSt.updatedAt) {
+            return Object.assign({}, rawSt, {
+              monthly: monthly,
+              visits: Math.max(Number(rawSt.visits) || 0, baselineSum)
+            });
+          }
+          // Chưa có nhịp đầu tiên: chỉ hiển thị chính mình + số liệu tháng gốc
           const u = (typeof getActiveUserAccount === 'function') ? getActiveUserAccount() : null;
           const isMember = !!(u && u.username && u.username !== 'guest' && u.role !== 'guest');
           const inForum = window.currentActiveNavTab === 'forum';
-          return Object.assign({}, st, {
+          return Object.assign({}, rawSt, {
+            monthly: monthly,
+            visits: Math.max(Number(rawSt && rawSt.visits) || 0, baselineSum),
             total: 1,
             members: isMember ? [{ username: u.username, name: u.displayName || u.username, role: u.role || '', avatar: '', inForum: inForum }] : [],
             guests: isMember ? 0 : 1,
@@ -12012,7 +12135,9 @@
           });
         }
       } catch (e) {}
-      return { cloudOk: false, visits: 0, today: 0, peak: 0, total: 0, members: [], guests: 0, forumMembers: [], forumGuests: 0, updatedAt: 0 };
+      const monthly = mergeTrafficMonthlyWithBaseline(null);
+      const baselineSum = Object.values(monthly).reduce((s, v) => s + (Number(v) || 0), 0);
+      return { cloudOk: false, visits: baselineSum, today: 0, peak: 0, total: 1, members: [], guests: 1, forumMembers: [], forumGuests: 0, monthly: monthly, daily: {}, updatedAt: 0 };
     }
     window.getSiteStatsSafe = getSiteStatsSafe;
 
@@ -12089,7 +12214,7 @@
     // =========================================================
     // TAB ADMIN: TRUY CẬP THÁNG & BIỂU ĐỒ ĐƯỜNG MƯỢT
     // =========================================================
-    window.wpTrafficChartMode = 'month'; // 'month' | 'week'
+    window.wpTrafficChartMode = 'monthly'; // 'monthly' | 'daily'
 
     function isWpTrafficVisible() {
       const win = document.getElementById('modalAdmin');
@@ -12098,11 +12223,11 @@
     }
 
     function setWpTrafficChartMode(mode) {
-      window.wpTrafficChartMode = (mode === 'week') ? 'week' : 'month';
-      const btnM = document.getElementById('btnTrfModeMonth');
-      const btnW = document.getElementById('btnTrfModeWeek');
-      if (btnM) btnM.classList.toggle('active', window.wpTrafficChartMode === 'month');
-      if (btnW) btnW.classList.toggle('active', window.wpTrafficChartMode === 'week');
+      window.wpTrafficChartMode = (mode === 'daily') ? 'daily' : 'monthly';
+      const btnM = document.getElementById('btnTrfModeMonthly');
+      const btnD = document.getElementById('btnTrfModeDaily');
+      if (btnM) btnM.classList.toggle('active', window.wpTrafficChartMode === 'monthly');
+      if (btnD) btnD.classList.toggle('active', window.wpTrafficChartMode === 'daily');
       renderWpTrafficView();
     }
     window.setWpTrafficChartMode = setWpTrafficChartMode;
@@ -12174,6 +12299,16 @@
       const linePath = buildSmoothSvgPath(pts, padT, plotBottom);
       const areaPath = linePath + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + plotBottom + ' L ' + pts[0].x.toFixed(1) + ' ' + plotBottom + ' Z';
 
+      // Khi vẽ ít điểm (theo tháng) thì hiện sẵn chấm tròn & nhãn số trên đường cong
+      let staticPtsHtml = '';
+      if (pts.length <= 12) {
+        staticPtsHtml = pts.map(p => {
+          const valY = Math.max(padT + 10, p.y - 10);
+          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#7c6bff" stroke="#ffffff" stroke-width="2" />
+            <text x="${p.x.toFixed(1)}" y="${valY.toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="800">${fmtStatNumber(p.item.value)}</text>`;
+        }).join('');
+      }
+
       const sliceW = pts.length > 1 ? plotW / (pts.length - 1) : plotW;
       const hitsHtml = pts.map((p, idx) => {
         const rx = Math.max(padL, p.x - sliceW / 2);
@@ -12193,6 +12328,7 @@
           ${xAxisHtml}
           <path d="${areaPath}" fill="url(#trfAreaGrad)" />
           <path d="${linePath}" fill="none" stroke="#7c6bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          ${staticPtsHtml}
           <line id="trfHoverLine" x1="0" y1="${padT}" x2="0" y2="${plotBottom}" stroke="rgba(165, 180, 252, 0.4)" stroke-width="1" stroke-dasharray="3 3" style="display: none;" />
           <circle id="trfHoverDot" cx="0" cy="0" r="5" fill="#7c6bff" stroke="#ffffff" stroke-width="2" style="display: none;" />
           ${hitsHtml}
@@ -12251,7 +12387,7 @@
       const daysInMonth = new Date(Date.UTC(curYear, curMonth, 0)).getUTCDate();
 
       const daily = (st.daily && typeof st.daily === 'object') ? st.daily : {};
-      const monthly = (st.monthly && typeof st.monthly === 'object') ? st.monthly : {};
+      const monthly = mergeTrafficMonthlyWithBaseline(st.monthly);
 
       const sumMonthFromDaily = keyPrefix => Object.keys(daily).reduce((sum, dk) => (
         dk.indexOf(keyPrefix + '-') === 0 ? sum + (Number(daily[dk]) || 0) : sum
@@ -12295,23 +12431,10 @@
         iconWrap.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="${ptsArrow}"/><line x1="12" y1="${isUp ? 16 : 8}" x2="12" y2="${isUp ? 8 : 16}"/></svg>`;
       }
 
-      // Chuẩn bị dữ liệu chuỗi ngày cho biểu đồ
+      // Chuẩn bị dữ liệu biểu đồ (mặc định theo từng tháng)
+      const monthKeys = Object.keys(monthly).sort();
       let series = [];
-      if (window.wpTrafficChartMode === 'week') {
-        const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date(vnNow.getTime() - i * 86400000);
-          const dk = d.toISOString().slice(0, 10);
-          const dd = String(d.getUTCDate()).padStart(2, '0');
-          const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-          series.push({
-            shortLabel: dayNames[d.getUTCDay()] + ' (' + dd + '/' + mm + ')',
-            fullLabel: dayNames[d.getUTCDay()] + ', ' + dd + '/' + mm + '/' + d.getUTCFullYear(),
-            value: Number(daily[dk]) || 0
-          });
-        }
-        setTxt('trfChartSubtitle', 'Biểu đồ lượt truy cập 7 ngày gần đây');
-      } else {
+      if (window.wpTrafficChartMode === 'daily') {
         for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
           const dd = String(dayNum).padStart(2, '0');
           const dk = curMonthKey + '-' + dd;
@@ -12321,7 +12444,19 @@
             value: Number(daily[dk]) || 0
           });
         }
-        setTxt('trfChartSubtitle', 'Biểu đồ lượt truy cập từng ngày — Tháng ' + curMonthStr + '/' + curYear);
+        setTxt('trfChartSubtitle', 'Biểu đồ lượt truy cập theo ngày — Tháng ' + curMonthStr + '/' + curYear);
+      } else {
+        series = monthKeys.map(mk => {
+          const parts = mk.split('-');
+          const yyyy = parts[0] || String(curYear);
+          const mm = parts[1] || '01';
+          return {
+            shortLabel: 'Tháng ' + Number(mm),
+            fullLabel: 'Tháng ' + mm + '/' + yyyy,
+            value: Number(monthly[mk]) || 0
+          };
+        });
+        setTxt('trfChartSubtitle', 'Biểu đồ số lượng người truy cập theo từng tháng');
       }
 
       let peakItem = null;
@@ -12329,10 +12464,52 @@
         if (!peakItem || s.value > peakItem.value) peakItem = s;
       });
       setTxt('trfChartPeak', (peakItem && peakItem.value > 0)
-        ? ('Cao nhất: ' + fmtStatNumber(peakItem.value) + ' lượt (' + peakItem.shortLabel + ')')
+        ? ('Cao nhất: ' + fmtStatNumber(peakItem.value) + ' người (' + peakItem.shortLabel + ')')
         : 'Chưa có lượt truy cập trong kỳ');
 
       renderWpTrafficChart(series);
+
+      // Render bảng ghi số liệu theo tháng
+      const tbody = document.getElementById('trfMonthlyTableBody');
+      if (tbody) {
+        const totalAll = monthKeys.reduce((s, mk) => s + (Number(monthly[mk]) || 0), 0);
+        const maxM = Math.max(1, ...monthKeys.map(mk => Number(monthly[mk]) || 0));
+        setTxt('trfTableTotalLabel', 'Tổng cộng: ' + fmtStatNumber(totalAll) + ' người');
+
+        tbody.innerHTML = monthKeys.map((mk, idx) => {
+          const parts = mk.split('-');
+          const yyyy = parts[0] || String(curYear);
+          const mm = parts[1] || '01';
+          const val = Number(monthly[mk]) || 0;
+          const prevVal = idx > 0 ? (Number(monthly[monthKeys[idx - 1]]) || 0) : 0;
+
+          let diffBadge = '<span class="wp-trf-badge-flat">— Kỳ đầu</span>';
+          if (idx > 0 && prevVal > 0) {
+            const p = ((val - prevVal) / prevVal) * 100;
+            const cls = p > 0 ? 'wp-trf-badge-up' : (p < 0 ? 'wp-trf-badge-down' : 'wp-trf-badge-flat');
+            const arrow = p > 0 ? '▲ ' : (p < 0 ? '▼ ' : '');
+            diffBadge = `<span class="${cls}">${arrow}${p > 0 ? '+' : ''}${p.toFixed(1)}%</span>`;
+          } else if (idx > 0 && val > 0) {
+            diffBadge = '<span class="wp-trf-badge-up">▲ +100.0%</span>';
+          }
+
+          const sharePct = totalAll > 0 ? ((val / totalAll) * 100).toFixed(1) : '0.0';
+          const barW = Math.max(4, Math.round((val / maxM) * 100));
+          const isCur = (mk === curMonthKey);
+
+          return `<tr>
+            <td><strong style="color:#fff;">Tháng ${Number(mm)}/${yyyy}</strong>${isCur ? ' <span style="font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(99,91,255,0.22);color:#a5b4fc;margin-left:6px;">Hiện tại</span>' : ''}</td>
+            <td><strong style="color:#fff;font-size:14.5px;">${fmtStatNumber(val)}</strong> <span style="color:#94a3b8;font-size:12px;">người</span></td>
+            <td>${diffBadge}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="wp-trf-bar-track" style="flex:1;"><div class="wp-trf-bar-fill" style="width:${barW}%;"></div></div>
+                <span style="color:#94a3b8;font-size:11.5px;min-width:42px;text-align:right;">${sharePct}%</span>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
     }
     window.renderWpTrafficView = renderWpTrafficView;
 
@@ -15279,9 +15456,9 @@ function getInitialDefaultRedditPosts() {
         let onlineCount = Math.max(2, Math.min(8, 3 + (posts.length % 3)));
         let visitsCount = 0;
         try {
-          const st = (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.getSiteStats === 'function')
-            ? window.DanTranhCloudSync.getSiteStats()
-            : null;
+          const st = (typeof getSiteStatsSafe === 'function')
+            ? getSiteStatsSafe()
+            : ((window.DanTranhCloudSync && typeof window.DanTranhCloudSync.getSiteStats === 'function') ? window.DanTranhCloudSync.getSiteStats() : null);
           if (st) {
             if (st.updatedAt) onlineCount = Math.max(1, st.total || 0);
             visitsCount = Math.max(0, Number(st.visits) || 0);
