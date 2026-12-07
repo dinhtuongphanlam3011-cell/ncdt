@@ -685,6 +685,86 @@
       border-radius: 999px;
       background: linear-gradient(90deg, #635bff 0%, #9b8cff 100%);
     }
+    .wp-trf-admin-bar {
+      background: rgba(99, 91, 255, 0.08);
+      border: 1px solid rgba(124, 107, 255, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .wp-trf-admin-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #c7d2fe;
+      background: rgba(99, 91, 255, 0.22);
+      border: 1px solid rgba(124, 107, 255, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .wp-trf-edit-inp {
+      background: #070b18;
+      border: 1px solid rgba(130, 145, 255, 0.34);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      color-scheme: dark;
+    }
+    .wp-trf-edit-inp:focus {
+      border-color: #7c6bff;
+      box-shadow: 0 0 0 2px rgba(124, 107, 255, 0.25);
+    }
+    .wp-trf-btn-save {
+      background: #635bff;
+      border: 1px solid #7c75ff;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wp-trf-btn-save:hover {
+      background: #736bff;
+    }
+    .wp-trf-btn-ghost {
+      background: #070b18;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wp-trf-btn-ghost:hover {
+      border-color: #94a3b8;
+      color: #ffffff;
+    }
+    .wp-trf-btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fda4af;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wp-trf-btn-danger:hover {
+      background: rgba(244, 63, 94, 0.26);
+      color: #ffffff;
+    }
     @media (max-width: 760px) {
       .wp-trf-kpi-grid {
         grid-template-columns: 1fr;
@@ -4742,6 +4822,18 @@
                 <span style="font-weight: 800; color: #ffffff; font-size: 13.5px;">📋 Bảng số liệu truy cập theo tháng</span>
                 <span id="trfTableTotalLabel" style="color: #94a3b8; font-size: 12px;">Tổng cộng: 2.000 người</span>
               </div>
+
+              <!-- THANH CHỈNH SỬA SỐ LIỆU (CHỈ ADMIN CHÍNH MỚI THẤY & DÙNG ĐƯỢC) -->
+              <div id="trfAdminEditBar" class="wp-trf-admin-bar" style="display: none;">
+                <span class="wp-trf-admin-badge">🔐 Chỉnh sửa số liệu (Chỉ Admin)</span>
+                <input type="month" id="trfAddMonthInp" class="wp-trf-edit-inp" title="Chọn tháng cần thêm hoặc sửa (YYYY-MM)" />
+                <input type="number" id="trfAddCountInp" class="wp-trf-edit-inp" min="0" step="1" placeholder="Số người truy cập..." style="width: 155px;" />
+                <button type="button" class="wp-trf-btn-save" onclick="adminAddMonthlyTrafficRow()">➕ Thêm / Cập nhật</button>
+                <button type="button" class="wp-trf-btn-save" onclick="adminSaveAllMonthlyTrafficRows()">💾 Lưu tất cả</button>
+                <button type="button" class="wp-trf-btn-ghost" onclick="adminResetMonthlyTrafficToReal()" title="Bỏ toàn bộ số liệu chỉnh tay/giả lập, quay về số liệu đếm thực tế">↺ Về số liệu thực</button>
+                <span id="trfAdminSaveStatus" style="font-size: 12px; color: #94a3b8; margin-left: auto;"></span>
+              </div>
+
               <div style="overflow-x: auto;">
                 <table class="wp-trf-table">
                   <thead>
@@ -4749,7 +4841,8 @@
                       <th>Tháng</th>
                       <th>Số lượng người truy cập</th>
                       <th>Tăng / Giảm so với tháng trước</th>
-                      <th style="width: 32%;">Tỉ trọng</th>
+                      <th style="width: 28%;">Tỉ trọng</th>
+                      <th id="trfTableActionTh" style="display: none; text-align: right;">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody id="trfMonthlyTableBody"></tbody>
@@ -12095,15 +12188,27 @@
       '2026-12': 900
     };
 
-    function mergeTrafficMonthlyWithBaseline(rawMonthly) {
+    function mergeTrafficMonthlyWithBaseline(rawMonthly, overrides) {
+      const ov = (overrides && typeof overrides === 'object') ? overrides : {};
+      const disableBaseline = !!ov.__disableBaseline;
       const merged = {};
-      if (rawMonthly && typeof rawMonthly === 'object') {
-        Object.keys(rawMonthly).forEach(k => {
-          merged[k] = Number(rawMonthly[k]) || 0;
+      if (!disableBaseline) {
+        Object.keys(TRAFFIC_MONTHLY_BASELINE).forEach(k => {
+          merged[k] = TRAFFIC_MONTHLY_BASELINE[k];
         });
       }
-      Object.keys(TRAFFIC_MONTHLY_BASELINE).forEach(k => {
-        merged[k] = Math.max(TRAFFIC_MONTHLY_BASELINE[k], Number(merged[k]) || 0);
+      if (rawMonthly && typeof rawMonthly === 'object') {
+        Object.keys(rawMonthly).forEach(k => {
+          merged[k] = Math.max(merged[k] || 0, Number(rawMonthly[k]) || 0);
+        });
+      }
+      Object.keys(ov).forEach(k => {
+        if (!/^\d{4}-\d{2}$/.test(k)) return;
+        if (ov[k] === '_deleted') {
+          delete merged[k];
+        } else if (typeof ov[k] === 'number' && !isNaN(ov[k]) && ov[k] >= 0) {
+          merged[k] = Math.floor(ov[k]);
+        }
       });
       return merged;
     }
@@ -12112,12 +12217,16 @@
       try {
         if (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.getSiteStats === 'function') {
           const rawSt = window.DanTranhCloudSync.getSiteStats();
-          const monthly = mergeTrafficMonthlyWithBaseline(rawSt && rawSt.monthly);
-          const baselineSum = Object.values(monthly).reduce((s, v) => s + (Number(v) || 0), 0);
+          const ov = (rawSt && rawSt.monthlyOverrides && typeof rawSt.monthlyOverrides === 'object') ? rawSt.monthlyOverrides : {};
+          const monthly = mergeTrafficMonthlyWithBaseline(rawSt && rawSt.monthly, ov);
+          const sumMonthly = Object.values(monthly).reduce((s, v) => s + (Number(v) || 0), 0);
+          const hasOverride = Object.keys(ov).length > 0;
+          const visitsVal = hasOverride ? sumMonthly : Math.max(Number(rawSt && rawSt.visits) || 0, sumMonthly);
           if (rawSt && rawSt.updatedAt) {
             return Object.assign({}, rawSt, {
               monthly: monthly,
-              visits: Math.max(Number(rawSt.visits) || 0, baselineSum)
+              monthlyOverrides: ov,
+              visits: visitsVal
             });
           }
           // Chưa có nhịp đầu tiên: chỉ hiển thị chính mình + số liệu tháng gốc
@@ -12126,7 +12235,8 @@
           const inForum = window.currentActiveNavTab === 'forum';
           return Object.assign({}, rawSt, {
             monthly: monthly,
-            visits: Math.max(Number(rawSt && rawSt.visits) || 0, baselineSum),
+            monthlyOverrides: ov,
+            visits: visitsVal,
             total: 1,
             members: isMember ? [{ username: u.username, name: u.displayName || u.username, role: u.role || '', avatar: '', inForum: inForum }] : [],
             guests: isMember ? 0 : 1,
@@ -12135,9 +12245,9 @@
           });
         }
       } catch (e) {}
-      const monthly = mergeTrafficMonthlyWithBaseline(null);
+      const monthly = mergeTrafficMonthlyWithBaseline(null, null);
       const baselineSum = Object.values(monthly).reduce((s, v) => s + (Number(v) || 0), 0);
-      return { cloudOk: false, visits: baselineSum, today: 0, peak: 0, total: 1, members: [], guests: 1, forumMembers: [], forumGuests: 0, monthly: monthly, daily: {}, updatedAt: 0 };
+      return { cloudOk: false, visits: baselineSum, today: 0, peak: 0, total: 1, members: [], guests: 1, forumMembers: [], forumGuests: 0, monthly: monthly, monthlyOverrides: {}, daily: {}, updatedAt: 0 };
     }
     window.getSiteStatsSafe = getSiteStatsSafe;
 
@@ -12387,14 +12497,21 @@
       const daysInMonth = new Date(Date.UTC(curYear, curMonth, 0)).getUTCDate();
 
       const daily = (st.daily && typeof st.daily === 'object') ? st.daily : {};
-      const monthly = mergeTrafficMonthlyWithBaseline(st.monthly);
+      const ovMap = (st.monthlyOverrides && typeof st.monthlyOverrides === 'object') ? st.monthlyOverrides : {};
+      const monthly = mergeTrafficMonthlyWithBaseline(st.monthly, ovMap);
 
       const sumMonthFromDaily = keyPrefix => Object.keys(daily).reduce((sum, dk) => (
         dk.indexOf(keyPrefix + '-') === 0 ? sum + (Number(daily[dk]) || 0) : sum
       ), 0);
 
-      const monthVisits = Math.max(sumMonthFromDaily(curMonthKey), Number(monthly[curMonthKey]) || 0);
-      const prevMonthVisits = Math.max(sumMonthFromDaily(prevMonthKey), Number(monthly[prevMonthKey]) || 0);
+      const getMonthTotal = mk => {
+        if (ovMap[mk] === '_deleted') return 0;
+        if (typeof ovMap[mk] === 'number' && !isNaN(ovMap[mk])) return Math.floor(ovMap[mk]);
+        return Math.max(sumMonthFromDaily(mk), Number(monthly[mk]) || 0);
+      };
+
+      const monthVisits = getMonthTotal(curMonthKey);
+      const prevMonthVisits = getMonthTotal(prevMonthKey);
       const currentOnline = Math.max(1, Number(st.total) || 0);
 
       let growthText = '0.0%';
@@ -12469,12 +12586,26 @@
 
       renderWpTrafficChart(series);
 
+      // Hiện/ẩn công cụ chỉnh sửa chỉ dành riêng cho Admin chính
+      const isAdmin = canEditMonthlyTraffic();
+      const adminBar = document.getElementById('trfAdminEditBar');
+      const actionTh = document.getElementById('trfTableActionTh');
+      if (adminBar) adminBar.style.display = isAdmin ? 'flex' : 'none';
+      if (actionTh) actionTh.style.display = isAdmin ? '' : 'none';
+      const addMonthInp = document.getElementById('trfAddMonthInp');
+      if (addMonthInp && !addMonthInp.value) addMonthInp.value = curMonthKey;
+
       // Render bảng ghi số liệu theo tháng
       const tbody = document.getElementById('trfMonthlyTableBody');
       if (tbody) {
         const totalAll = monthKeys.reduce((s, mk) => s + (Number(monthly[mk]) || 0), 0);
         const maxM = Math.max(1, ...monthKeys.map(mk => Number(monthly[mk]) || 0));
         setTxt('trfTableTotalLabel', 'Tổng cộng: ' + fmtStatNumber(totalAll) + ' người');
+
+        if (monthKeys.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${isAdmin ? 5 : 4}" style="text-align:center;color:#94a3b8;padding:18px;">Chưa có dữ liệu tháng nào.</td></tr>`;
+          return;
+        }
 
         tbody.innerHTML = monthKeys.map((mk, idx) => {
           const parts = mk.split('-');
@@ -12496,10 +12627,16 @@
           const sharePct = totalAll > 0 ? ((val / totalAll) * 100).toFixed(1) : '0.0';
           const barW = Math.max(4, Math.round((val / maxM) * 100));
           const isCur = (mk === curMonthKey);
+          const countCell = isAdmin
+            ? `<div style="display:inline-flex;align-items:center;gap:6px;"><input type="number" min="0" step="1" class="wp-trf-edit-inp trf-inline-month-inp" data-month="${mk}" id="trfEditVal_${mk}" value="${val}" style="width:110px;" /><span style="color:#94a3b8;font-size:12px;">người</span></div>`
+            : `<strong style="color:#fff;font-size:14.5px;">${fmtStatNumber(val)}</strong> <span style="color:#94a3b8;font-size:12px;">người</span>`;
+          const actionCell = isAdmin
+            ? `<td style="text-align:right;white-space:nowrap;"><button type="button" class="wp-trf-btn-save" style="padding:4px 10px;font-size:11.5px;" onclick="adminSaveMonthlyTrafficRow('${mk}')">💾 Lưu</button> <button type="button" class="wp-trf-btn-danger" style="padding:4px 8px;font-size:11.5px;margin-left:4px;" onclick="adminDeleteMonthlyTrafficRow('${mk}')" title="Xóa số liệu tháng này">🗑️</button></td>`
+            : '';
 
           return `<tr>
             <td><strong style="color:#fff;">Tháng ${Number(mm)}/${yyyy}</strong>${isCur ? ' <span style="font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(99,91,255,0.22);color:#a5b4fc;margin-left:6px;">Hiện tại</span>' : ''}</td>
-            <td><strong style="color:#fff;font-size:14.5px;">${fmtStatNumber(val)}</strong> <span style="color:#94a3b8;font-size:12px;">người</span></td>
+            <td>${countCell}</td>
             <td>${diffBadge}</td>
             <td>
               <div style="display:flex;align-items:center;gap:10px;">
@@ -12507,11 +12644,150 @@
                 <span style="color:#94a3b8;font-size:11.5px;min-width:42px;text-align:right;">${sharePct}%</span>
               </div>
             </td>
+            ${actionCell}
           </tr>`;
         }).join('');
       }
     }
     window.renderWpTrafficView = renderWpTrafficView;
+
+    function canEditMonthlyTraffic() {
+      const curUser = (typeof getActiveUserAccount === 'function') ? getActiveUserAccount() : null;
+      return (typeof isPrimaryAdminAccount === 'function') ? isPrimaryAdminAccount(curUser) : false;
+    }
+    window.canEditMonthlyTraffic = canEditMonthlyTraffic;
+
+    function setTrfAdminStatus(msg, color) {
+      const el = document.getElementById('trfAdminSaveStatus');
+      if (el) {
+        el.textContent = msg || '';
+        el.style.color = color || '#94a3b8';
+      }
+    }
+
+    function syncAllTrafficStatsDisplays() {
+      renderWpTrafficView();
+      if (typeof renderWpSiteInfoView === 'function') renderWpSiteInfoView();
+      if (typeof renderForumOnlineWidget === 'function') renderForumOnlineWidget();
+      if (typeof updateForumRealStats === 'function') updateForumRealStats();
+      if (typeof updateWpDashboardStats === 'function') updateWpDashboardStats();
+    }
+
+    function applyMonthlyTrafficPatch(patchObj, successMsg) {
+      if (!canEditMonthlyTraffic()) {
+        alert('🔒 Chỉ tài khoản Admin mới có quyền chỉnh sửa số liệu truy cập!');
+        return Promise.resolve(false);
+      }
+      setTrfAdminStatus('⏳ Đang lưu...', '#a5b4fc');
+      if (window.DanTranhCloudSync && typeof window.DanTranhCloudSync.saveMonthlyTrafficOverrides === 'function') {
+        return window.DanTranhCloudSync.saveMonthlyTrafficOverrides(patchObj).then(res => {
+          syncAllTrafficStatsDisplays();
+          if (res && res.ok) {
+            setTrfAdminStatus(successMsg || '✅ Đã lưu & đồng bộ lên máy chủ', '#4ade80');
+          } else {
+            setTrfAdminStatus('⚠️ Đã lưu tạm trên máy (lỗi đồng bộ máy chủ)', '#fcd34d');
+          }
+          return true;
+        });
+      }
+      return Promise.resolve(false);
+    }
+
+    function adminSaveMonthlyTrafficRow(monthKey) {
+      if (!canEditMonthlyTraffic()) {
+        alert('🔒 Chỉ tài khoản Admin mới có quyền chỉnh sửa số liệu truy cập!');
+        return;
+      }
+      const inp = document.getElementById('trfEditVal_' + monthKey);
+      if (!inp) return;
+      const val = Math.floor(Number(inp.value));
+      if (isNaN(val) || val < 0) {
+        alert('Vui lòng nhập số lượt truy cập hợp lệ (>= 0).');
+        inp.focus();
+        return;
+      }
+      const patch = {};
+      patch[monthKey] = val;
+      applyMonthlyTrafficPatch(patch, '✅ Đã lưu tháng ' + monthKey + ': ' + fmtStatNumber(val) + ' người');
+    }
+    window.adminSaveMonthlyTrafficRow = adminSaveMonthlyTrafficRow;
+
+    function adminSaveAllMonthlyTrafficRows() {
+      if (!canEditMonthlyTraffic()) {
+        alert('🔒 Chỉ tài khoản Admin mới có quyền chỉnh sửa số liệu truy cập!');
+        return;
+      }
+      const inputs = document.querySelectorAll('.trf-inline-month-inp');
+      if (!inputs.length) return;
+      const patch = {};
+      for (let i = 0; i < inputs.length; i++) {
+        const mk = inputs[i].getAttribute('data-month');
+        const val = Math.floor(Number(inputs[i].value));
+        if (!mk || isNaN(val) || val < 0) {
+          alert('Số liệu tháng ' + (mk || '') + ' không hợp lệ (>= 0).');
+          inputs[i].focus();
+          return;
+        }
+        patch[mk] = val;
+      }
+      applyMonthlyTrafficPatch(patch, '✅ Đã lưu toàn bộ số liệu các tháng');
+    }
+    window.adminSaveAllMonthlyTrafficRows = adminSaveAllMonthlyTrafficRows;
+
+    function adminAddMonthlyTrafficRow() {
+      if (!canEditMonthlyTraffic()) {
+        alert('🔒 Chỉ tài khoản Admin mới có quyền chỉnh sửa số liệu truy cập!');
+        return;
+      }
+      const mInp = document.getElementById('trfAddMonthInp');
+      const cInp = document.getElementById('trfAddCountInp');
+      const mk = mInp ? (mInp.value || '').trim() : '';
+      if (!/^\d{4}-\d{2}$/.test(mk)) {
+        alert('Vui lòng chọn tháng hợp lệ (YYYY-MM).');
+        if (mInp) mInp.focus();
+        return;
+      }
+      const val = cInp ? Math.floor(Number(cInp.value)) : NaN;
+      if (isNaN(val) || val < 0) {
+        alert('Vui lòng nhập số người truy cập hợp lệ (>= 0).');
+        if (cInp) cInp.focus();
+        return;
+      }
+      const patch = {};
+      patch[mk] = val;
+      applyMonthlyTrafficPatch(patch, '✅ Đã cập nhật tháng ' + mk + ': ' + fmtStatNumber(val) + ' người').then(() => {
+        if (cInp) cInp.value = '';
+      });
+    }
+    window.adminAddMonthlyTrafficRow = adminAddMonthlyTrafficRow;
+
+    function adminDeleteMonthlyTrafficRow(monthKey) {
+      if (!canEditMonthlyTraffic()) {
+        alert('🔒 Chỉ tài khoản Admin mới có quyền chỉnh sửa số liệu truy cập!');
+        return;
+      }
+      if (!confirm('Xóa số liệu tháng ' + monthKey + ' khỏi bảng thống kê?')) return;
+      const patch = {};
+      patch[monthKey] = '_deleted';
+      applyMonthlyTrafficPatch(patch, '🗑️ Đã xóa tháng ' + monthKey);
+    }
+    window.adminDeleteMonthlyTrafficRow = adminDeleteMonthlyTrafficRow;
+
+    function adminResetMonthlyTrafficToReal() {
+      if (!canEditMonthlyTraffic()) {
+        alert('🔒 Chỉ tài khoản Admin mới có quyền chỉnh sửa số liệu truy cập!');
+        return;
+      }
+      if (!confirm('Chuyển toàn bộ thống kê tháng về số liệu đếm thực tế (bỏ số liệu chỉnh tay / giả lập)?')) return;
+      const st = getSiteStatsSafe();
+      const ov = (st.monthlyOverrides && typeof st.monthlyOverrides === 'object') ? st.monthlyOverrides : {};
+      const patch = { __disableBaseline: true };
+      Object.keys(ov).forEach(k => {
+        if (k !== '__disableBaseline') patch[k] = null;
+      });
+      applyMonthlyTrafficPatch(patch, '↺ Đã chuyển về số liệu đếm thực tế');
+    }
+    window.adminResetMonthlyTrafficToReal = adminResetMonthlyTrafficToReal;
 
     function refreshWpTrafficView() {
       renderWpTrafficView();

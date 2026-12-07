@@ -789,6 +789,12 @@
         if (window.DanTranhVideoHdnc && typeof window.DanTranhVideoHdnc.renderGrid === 'function') {
           window.DanTranhVideoHdnc.renderGrid();
         }
+      } else if (data.type === 'SITE_STATS_UPDATED') {
+        if (data.monthlyOverrides && typeof data.monthlyOverrides === 'object') {
+          applyStatsSnapshot({ monthlyOverrides: data.monthlyOverrides });
+        } else {
+          runStatsBeat(true);
+        }
       }
     };
   }
@@ -1977,6 +1983,7 @@
   var _cachedLastVisits = 0;
   var _cachedDaily = {};
   var _cachedMonthly = {};
+  var _cachedMonthlyOverrides = {};
   try {
     _cachedLastVisits = parseInt(localStorage.getItem('dt_last_visits_cache') || '0', 10) || 0;
     var _trfRaw = localStorage.getItem('dt_traffic_history_cache_v1');
@@ -1986,6 +1993,7 @@
         if (!_cachedLastVisits && _trfParsed.visits) _cachedLastVisits = Number(_trfParsed.visits) || 0;
         if (_trfParsed.daily && typeof _trfParsed.daily === 'object') _cachedDaily = _trfParsed.daily;
         if (_trfParsed.monthly && typeof _trfParsed.monthly === 'object') _cachedMonthly = _trfParsed.monthly;
+        if (_trfParsed.monthlyOverrides && typeof _trfParsed.monthlyOverrides === 'object') _cachedMonthlyOverrides = _trfParsed.monthlyOverrides;
       }
     }
   } catch (e) {}
@@ -2001,6 +2009,7 @@
     forumGuests: 0,
     daily: _cachedDaily,
     monthly: _cachedMonthly,
+    monthlyOverrides: _cachedMonthlyOverrides,
     updatedAt: 0
   };
   var _statsBusy = false;
@@ -2119,7 +2128,8 @@
       localStorage.setItem('dt_traffic_history_cache_v1', JSON.stringify({
         visits: _siteStats.visits || 0,
         daily: _siteStats.daily || {},
-        monthly: _siteStats.monthly || {}
+        monthly: _siteStats.monthly || {},
+        monthlyOverrides: _siteStats.monthlyOverrides || {}
       }));
     } catch (e) {}
     try {
@@ -2168,6 +2178,7 @@
 
       var daily = (data.daily && typeof data.daily === 'object') ? Object.assign({}, data.daily) : {};
       var monthly = (data.monthly && typeof data.monthly === 'object') ? Object.assign({}, data.monthly) : {};
+      var monthlyOverrides = (data.monthlyOverrides && typeof data.monthlyOverrides === 'object') ? Object.assign({}, data.monthlyOverrides) : {};
 
       // Kế thừa dữ liệu hôm nay / tổng trước đó nếu chưa có lịch sử ngày/tháng
       if (today.d && Number(today.n) > 0 && !daily[today.d]) {
@@ -2188,6 +2199,11 @@
         patch.daily[day] = daily[day];
         patch.monthly = {};
         patch.monthly[monthKey] = monthly[monthKey];
+        if (typeof monthlyOverrides[monthKey] === 'number') {
+          monthlyOverrides[monthKey] += 1;
+          patch.monthlyOverrides = {};
+          patch.monthlyOverrides[monthKey] = monthlyOverrides[monthKey];
+        }
 
         // Giữ gọn lịch sử tối đa ~65 ngày và ~18 tháng để bin luôn nhẹ
         var cutoffDay = new Date(now + 7 * 3600000 - 65 * 86400000).toISOString().slice(0, 10);
@@ -2230,7 +2246,8 @@
           forumMembers: snap.forumMembers,
           forumGuests: snap.forumGuests,
           daily: daily,
-          monthly: monthly
+          monthly: monthly,
+          monthlyOverrides: monthlyOverrides
         });
         return true;
       });
@@ -2239,6 +2256,7 @@
       var localVisits = 0;
       var localDaily = Object.assign({}, _siteStats.daily || {});
       var localMonthly = Object.assign({}, _siteStats.monthly || {});
+      var localOverrides = Object.assign({}, _siteStats.monthlyOverrides || {});
       var offDay = getVnDayKey();
       var offMonth = offDay.slice(0, 7);
       try {
@@ -2247,6 +2265,7 @@
           localVisits += 1;
           localDaily[offDay] = (Number(localDaily[offDay]) || 0) + 1;
           localMonthly[offMonth] = (Number(localMonthly[offMonth]) || 0) + 1;
+          if (typeof localOverrides[offMonth] === 'number') localOverrides[offMonth] += 1;
           localStorage.setItem('dt_local_visits', String(localVisits));
           sessionStorage.setItem('dt_visit_counted', '1');
         }
@@ -2263,7 +2282,8 @@
         forumMembers: selfOnly.forumMembers,
         forumGuests: selfOnly.forumGuests,
         daily: localDaily,
-        monthly: localMonthly
+        monthly: localMonthly,
+        monthlyOverrides: localOverrides
       });
       console.warn('[CloudSync] Thống kê website lỗi:', err && err.message ? err.message : err);
       return false;
@@ -2294,6 +2314,38 @@
     });
   }
 
+  // Admin chỉnh sửa số liệu truy cập theo tháng (đồng bộ đa thiết bị)
+  function saveMonthlyTrafficOverrides(nextOverrides) {
+    var incoming = (nextOverrides && typeof nextOverrides === 'object') ? nextOverrides : {};
+    var patchOverrides = {};
+    Object.keys(incoming).forEach(function (k) {
+      patchOverrides[k] = incoming[k];
+    });
+
+    function mergeMap(base) {
+      var res = Object.assign({}, (base && typeof base === 'object') ? base : {});
+      Object.keys(patchOverrides).forEach(function (k) {
+        if (patchOverrides[k] === null) delete res[k];
+        else res[k] = patchOverrides[k];
+      });
+      return res;
+    }
+
+    return statsGetBin().then(function (data) {
+      var merged = mergeMap(data.monthlyOverrides);
+      return statsPatchBin({ monthlyOverrides: patchOverrides }).then(function () {
+        applyStatsSnapshot({ cloudOk: true, monthlyOverrides: merged });
+        broadcastSyncMessage({ type: 'SITE_STATS_UPDATED', monthlyOverrides: merged, timestamp: Date.now() });
+        return { ok: true, monthlyOverrides: merged };
+      });
+    }).catch(function (err) {
+      var localMerged = mergeMap(_siteStats.monthlyOverrides);
+      applyStatsSnapshot({ cloudOk: false, monthlyOverrides: localMerged });
+      broadcastSyncMessage({ type: 'SITE_STATS_UPDATED', monthlyOverrides: localMerged, timestamp: Date.now() });
+      return { ok: false, monthlyOverrides: localMerged, error: (err && err.message) ? err.message : 'Lỗi kết nối máy chủ' };
+    });
+  }
+
   // ============================================================================
   // XUẤT ĐỐI TƯỢNG TOÀN CỤC DanTranhCloudSync
   // ============================================================================
@@ -2301,6 +2353,7 @@
     // Thống kê website
     getSiteStats: getSiteStats,
     refreshSiteStats: function () { return runStatsBeat(true); },
+    saveMonthlyTrafficOverrides: saveMonthlyTrafficOverrides,
 
     // Thông báo & Trạng thái đọc
     getAnnouncements: getStoredAnnouncements,
