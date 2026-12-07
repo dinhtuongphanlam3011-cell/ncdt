@@ -2143,7 +2143,7 @@
 
               <div class="reddit-about-stats-grid">
                 <div>
-                  <div class="reddit-stat-num" id="forumStatMembers">148</div>
+                  <div class="reddit-stat-num" id="forumStatMembers">1227</div>
                   <div class="reddit-stat-lbl">Hội viên (Thành viên)</div>
                 </div>
                 <div>
@@ -15719,13 +15719,10 @@ function getInitialDefaultRedditPosts() {
           }
         });
 
-        // 2. Tính số lượng hội viên thực tế
-        const accounts = (typeof getAllUserAccounts === 'function') ? getAllUserAccounts() : [];
-        const baseMembers = 126;
-        const totalMembers = baseMembers + (accounts.length || 1) * 3 + posts.length * 2;
+        // 2. Số lượng hội viên
         const membersEl = document.getElementById('forumStatMembers');
         if (membersEl) {
-          membersEl.textContent = totalMembers;
+          membersEl.textContent = '1227';
         }
 
         // 3. Số người trực tuyến THẬT & tổng lượt truy cập web (đồng bộ qua máy chủ)
